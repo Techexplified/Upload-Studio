@@ -1,0 +1,15 @@
+/* Tailwind v4 uses a single import instead of the 3 old directives */
+@import "tailwindcss";
+
+/* Safely override Polaris defaults */
+@layer components {
+  .Polaris-Button--variantPrimary {
+    background-color: #008060 !important;
+    color: white !important;
+    border: none !important;
+  }
+  
+  .Polaris-Button--variantPrimary:hover {
+    background-color: #006e52 !important;
+  }
+}
