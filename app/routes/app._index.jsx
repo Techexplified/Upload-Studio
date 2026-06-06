@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLoaderData, useSubmit, useActionData, useFetcher } from "react-router";
+import { useLoaderData, useSubmit, useActionData, useFetcher, redirect } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 
 import enTranslations from "@shopify/polaris/locales/en.json";
@@ -26,7 +26,7 @@ export const loader = async ({ request }) => {
   const shop = session.shop;
 
   const settings = await db.merchantSettings.findUnique({ where: { shop } });
-
+  //if (settings?.isOnboarded) return redirect("/app/dashboard");
   let activeTheme = null;
   try {
     const res = await admin.graphql(`
@@ -55,6 +55,15 @@ export const action = async ({ request }) => {
   const { session } = await authenticate.admin(request);
   const shop = session.shop;
   const formData = await request.formData();
+  const intent = formData.get("intent");
+  if (intent === "finish_setup") {
+    await db.merchantSettings.upsert({
+      where: { shop },
+      update: { isOnboarded: true },
+      create: { shop, isOnboarded: true },
+    });
+    return redirect("/app/dashboard");
+  }
 
   const email = formData.get("email");
   const language = formData.get("language");
@@ -211,6 +220,13 @@ function Step3Launch({shop, onPrev}){
   const storeUrl = shop?.replace(".myshopify.com", "");
   const editorUrl = `https://admin.shopify.com/store/${storeUrl}/themes/current/editor?template=product`;
 
+const submit = useSubmit();
+  const handleFinish = () => {
+    const fd = new FormData();
+    fd.append("intent", "finish_setup");
+    submit(fd, { method: "post" });
+  };
+
   return(
     <BlockStack gap="400">
       <div className="flex items-center gap-2">
@@ -240,7 +256,7 @@ function Step3Launch({shop, onPrev}){
       {/* Bottom Buttons */}
       <InlineStack align="space-between">
           <Button onClick={onPrev}>Previous</Button>
-          <Button variant="primary" tone="success">Finish Setup</Button>
+          <Button variant="primary" onClick={handleFinish}>Finish Setup</Button>
       </InlineStack>
     </BlockStack>
   );
