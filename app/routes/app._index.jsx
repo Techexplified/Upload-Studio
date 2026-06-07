@@ -26,7 +26,7 @@ export const loader = async ({ request }) => {
   const shop = session.shop;
 
   const settings = await db.merchantSettings.findUnique({ where: { shop } });
-  //if (settings?.isOnboarded) return redirect("/app/dashboard");
+  if (settings?.isOnboarded) return redirect("/app/dashboard");
   let activeTheme = null;
   try {
     const res = await admin.graphql(`

@@ -59,28 +59,16 @@ export default function Dashboard(){
     <AppProvider i18n={enTranslations}>
       <div className="min-h-screen bg-[#f1f2f4]">
 
-        {/*Navbar */}
-        <div className="border-b border-gray-200 px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/upload_studio_logo.png" alt="Upload Studio" className="w-7 h-7 rounded-md" />
-            <span className="font-semibold text-[15px]">Upload Studio</span>
-          </div>
-          <div className="w-8 h-8 bg-[#008060] rounded-full flex items-center justify-center text-white font-bold text-sm">
-            {ownerInitial}
-          </div>
-      
-    </div>
-
       {/*Main Content */}
       <div className="max-w-7xl mx-auto px-2 py-8">
 
         {/*Header Section */}
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
 
             {/* Left Greeting */}
             <div className="flex flex-col gap-1">
               <p className="text-xs text-gray-500 mb-1">Dashboard</p>
-              <h1 style={{ fontSize: "24px", fontWeight: "700" }} className="text-gray-900">Welcome back, {greeting} 👋</h1>
+              <h1 style={{ fontSize: "20px", fontWeight: "700" }} className="text-gray-900">Welcome back, {greeting} 👋</h1>
               <p className="text-sm text-gray-500 mt-1">Here's what's happening with your Upload studio today</p>
             </div>
 

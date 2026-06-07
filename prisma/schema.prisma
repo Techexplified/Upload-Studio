@@ -41,3 +41,58 @@ model MerchantSettings {
   isOnboarded Boolean  @default(false)
   createdAt   DateTime @default(now())
 }
+
+model UploadField {
+  id    String @id @default(uuid())
+  shop  String
+
+  // Step 1 - Location
+  name             String
+  isGlobal         Boolean @default(false)
+  linkedProductIds String?
+  condition        String  @default("NO")
+  storageLocation  String  @default("APP_STORAGE")
+
+  // Step 2 - Themes & Instructions
+  buttonLocation   String  @default("PRODUCT_PAGE")
+  buttonName       String?
+  displayTheme     String  @default("DYNAMIC")
+  instructions     String?
+
+  // Step 3 - File Settings
+  minFileSize        Int?
+  maxFileSize        Int     @default(5)
+  fileTypes          String  @default("JPG,PNG,PDF")
+  maxNoOfFiles       Int     @default(1)
+  filePreview        Boolean @default(true)
+  showPreviouslyUsed Boolean @default(true)
+  fileSavesAs        String  @default("PNG")
+
+  // Step 4 - Image Restrictions
+  minWidth            Int?
+  minHeight           Int?
+  imageCropping       String  @default("ALLOWED")
+  imageRotation       String  @default("ALLOWED")
+  aiBackgroundRemover String?
+
+  isEnabled  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  orders     Order[]
+}
+
+model Order {
+  id             String   @id @default(uuid())
+  shop           String
+  uploadFieldId  String
+  shopifyOrderId String
+  customerName   String?
+  customerEmail  String?
+  amount         Float?
+  fileUrl        String?
+  fileType       String?
+  status         String   @default("PENDING")
+  createdAt      DateTime @default(now())
+
+  uploadField    UploadField @relation(fields: [uploadFieldId], references: [id])
+}
