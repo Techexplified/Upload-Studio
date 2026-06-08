@@ -1,0 +1,203 @@
+import { useState, Fragment } from "react";
+import { AppProvider } from "@shopify/polaris";
+import enTranslations from "@shopify/polaris/locales/en.json";
+import "@shopify/polaris/build/esm/styles.css";
+
+
+function CustomStepper({ currentStep }) {
+    const steps = ["Location", "Theme", "Settings", "Image"];
+    return (
+        <div className="flex items-center justify-center w-full max-w-400px] mx-auto mb-10 mt-4">
+            {steps.map((label, index) => {
+                const stepNum = index + 1;
+                const isCompleted = currentStep > stepNum;
+                const isActive = currentStep === stepNum;
+                const isLast = index === steps.length - 1;
+                return (
+                    <Fragment key={label}>
+                        <div className="flex flex-col items-center">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${isCompleted ? "bg-[#008060] border-2 border-[#008060] text-white" : isActive ? "bg-white border-[2.5px] border-[#008060] text-[#008060]" : "bg-white border-2 border-[#dfe3e8] text-[#919eab]"}`}>
+                                {isCompleted ? "✓" : stepNum}
+                            </div>
+                            <div className={`mt-2 text-xs ${isActive ? "text-[#212b36] font-bold" : "text-[#637381]"}`}>{label}</div>
+                        </div>
+                        {!isLast && (
+                            <div className={`h-[2px] w-16 mb-4 mx-2 ${isCompleted ? "bg-[#008060]" : "bg-[#dfe3e8]"}`} />
+                        )}
+                    </Fragment>
+                );
+            })}
+        </div>
+    );
+}
+
+//------------- Step 1--------------
+function Step1Location({ currentStep, formData, setFormData, onNext, onClose, products, uploadFields }) {
+    
+    // filters products if they are linked to another uploadfield.
+    const usedProducts = uploadFields
+        .flatMap(f => f.linkedProductIds ? f.linkedProductIds.split(",") : [])
+        .filter(Boolean);
+        
+    const availableProducts = products.filter(p => !usedProducts.includes(p.id));    
+
+    const selectedIds = (formData.linkedProductIds || "").split(",").filter(Boolean);
+    return (
+        <div>
+            {/* Header */}
+            <div className="flex flex-col items-center justify-center gap-1">
+                <h1 className="!text-xl !font-bold !text-gray-900">Upload Configuration 🗂️</h1>
+                <p className="text-sm text-gray-500 mt-1">Set up how and where customers can upload files for their orders.</p>
+            </div>
+            <CustomStepper currentStep={currentStep} />
+            <div className="flex flex-col gap-2 px-3 py-3" >
+
+                {/* Upload Loaction */}
+                <div className="flex flex-col gap-2">
+                    <h3 className="!text-sm !font-semibold text-gray-900 flex items-center gap-1"> Upload Location</h3>
+                    <div
+                        className={`flex justify-between items-center px-4 py-3 rounded-lg border cursor-pointer ${formData.isGlobal ? "bg-[#f0faf5] border-[#008060]" : "bg-gray-50 border-gray-200"}`}
+                        onClick={() => setFormData({ ...formData, isGlobal: !formData.isGlobal })}
+                    >
+                        <span className={`text-sm font-medium ${formData.isGlobal ? "text-[#008060]" : "text-gray-700"}`}>Apply to all products</span>
+                        <div className={`w-10 h-5 rounded-full transition-colors ${formData.isGlobal ? "bg-[#008060]" : "bg-gray-300"}`}>
+                            <div className={`w-4 h-4 bg-white rounded-full mt-0.5 transition-transform duration-200 ${formData.isGlobal ? "translate-x-5 ml-0.5" : "translate-x-0.5"}`}></div>
+                        </div>
+                    </div>
+                    <p className="text-xs text-gray-500">When enabled, this upload form will apply to every product in your store.</p>
+                </div>
+
+                {/* Form Name */}
+                <div className="flex flex-col gap-1 mt-4">
+                    <label className="text-sm font-medium text-gray-700">Form Name</label>
+                    <input
+                        type="text"
+                        placeholder="e.g. Product Custom Upload Form"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    />
+                    <p className="text-xs text-gray-500">This name will be displayed on the dashboard to identify the upload form.</p>
+                </div>
+
+                {/* Product */}
+                <div className="flex flex-col gap-1 mt-4">
+                    <label className="text-sm font-medium text-gray-700">Product</label>
+                        {!formData.isGlobal && (
+                            <div className="flex flex-col gap-2 border border-gray-200 rounded-lg p-3 max-h-40 overflow-y-auto">
+                                {availableProducts.map((product)=>(
+                                    <label key={product.id} className="flex items-center gap-2 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedIds.includes(product.id)}
+                                            onChange={(e)=>{
+                                                const ids = formData.linkedProductIds ? formData.linkedProductIds.split(",") : [];
+                                                if(e.target.checked){
+                                                    setFormData({...formData, linkedProductIds: [...ids, product.id].join(",")});
+                                                }else{
+                                                    setFormData({...formData, linkedProductIds: ids.filter(id => id!== product.id).join(",")});
+                                                }
+                                            }}
+                                            className="accent-[#008060]"
+                                        />
+                                        <span className="text-sm text-gray-700">{product.title}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        )}
+                    <p className="text-xs text-gray-500">Choose product for which upload button will be available.</p>
+                </div>
+
+                {/* Condition */}
+                <div className="flex flex-col gap-1 mt-4">
+                    <label className="text-sm font-medium text-gray-700">Condition</label>
+                    <select
+                        value={formData.condition}
+                        onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    >
+                        <option value="YES">Yes — uploading image is required</option>
+                        <option value="NO">No — uploading image is optional</option>
+                    </select>
+                    <p className="text-xs text-gray-500">When enabled, customers cannot proceed without submitting the file.</p>
+                </div>
+
+                {/* Files Saving Location */}
+                <div className="flex flex-col gap-1 mt-4">
+                    <label className="text-sm font-medium text-gray-700">Files Saving Location</label>
+                    <select
+                        value={formData.storageLocation}
+                        onChange={(e) => setFormData({ ...formData, storageLocation: e.target.value })}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    >
+                        <option value="APP_STORAGE">App Storage</option>
+                        {/*<option value="MERCHANT_DRIVE">Merchant Drive</option>*/}
+                    </select>
+                    <p className="text-xs text-gray-500">Choose between app storage or merchant drive.</p>
+                </div>
+
+                {/* Buttons */}
+                <div className="flex justify-between items-center mt-6">
+                    <button
+                        onClick={onClose}
+                        className="text-sm border border-gray-200 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-50"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        onClick={onNext}
+                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
+                    >
+                        Next Step →
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function UploadFieldModal({ isOpen, onClose, products, uploadFields }) {
+
+    const [currentStep, setCurrentStep] = useState(1);
+    const [formData, setFormData] = useState({
+        name: "",
+        isGlobal: false,
+        linkedProductsIds: "",
+        condition: "NO",
+        storageLocation: "APP_STORAGE",
+        buttonLocation: "PRODUCT_PAGE",
+        buttonName: "",
+        displayTheme: "DYNAMIC",
+        instructions: "",
+        minFileSize: null,
+        maxFileSize: 5,
+        fileTypes: "JPG,PNG,PDF",
+        maxNoOfFiles: 1,
+        filePreview: true,
+        showPreviouslyUsed: true,
+        fileSavesAs: "PNG",
+        minWidth: null,
+        minHeight: null,
+        imageCropping: "ALLOWED",
+        imageRotation: "ALLOWED",
+        aiBackgroundRemover: "",
+        isEnabled: true,
+    });
+
+    if (!isOpen) {
+        return null;
+    }
+
+
+    return (
+        <AppProvider i18n={enTranslations}>
+
+            <div className="flex justify-center items-center w-full h-full fixed inset-0 z-50" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>{/* Outer Div */}
+                <div className="bg-white max-w-2xl w-full rounded-lg overflow-y-auto max-h-[90vh] px-3 py-3">
+                    {currentStep === 1 && <Step1Location currentStep={currentStep} products={products} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(2)} onClose={onClose} uploadFields={uploadFields} />}
+                </div>
+            </div>
+
+        </AppProvider>
+    )
+}

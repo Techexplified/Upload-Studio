@@ -6,6 +6,7 @@ import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import "@shopify/polaris/build/esm/styles.css";
 import db from "../db.server";
+import UploadFieldModal from "../components/UploadFieldModal.jsx";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const RefreshIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#0f172a] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>;
@@ -26,17 +27,19 @@ export const loader = async ({ request }) => {
 
   await requireOnboarded(shop);
 
-  const [shopRes, uploadFields] = await Promise.all([
+  const [shopRes, uploadFields, productsRes] = await Promise.all([
     admin.graphql(`query { shop { name email myshopifyDomain contactEmail } }`),
     db.uploadField.findMany({
       where: { shop },
       orderBy: { createdAt: "asc" },
       include: { _count: { select: { orders: true } } },
     }),
+    admin.graphql(`query { products(first: 50) { nodes { id title } } }`),
   ]);
 
+  const products = (await productsRes.json())?.data?.products?.nodes || [];
   const shopData = (await shopRes.json())?.data?.shop;
-  return { shopData, uploadFields };
+  return { shopData, uploadFields, products };
 };
 
 // ─── Product Table ────────────────────────────────────────────────────────────
@@ -175,9 +178,10 @@ function ProductTable({ uploadFields }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { shopData, uploadFields } = useLoaderData();
+  const { shopData, uploadFields, products } = useLoaderData();
   const { revalidate } = useRevalidator();
   const [dateRange, setDateRange] = useState("30");
+  const [isModalOpen, setIsModalOpen] = useState(true);
 
   const greeting = shopData?.name || "Merchant";
 
@@ -227,7 +231,9 @@ export default function Dashboard() {
               >
                 <RefreshIcon /> Refresh
               </button>
-              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52]">
+              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52]"
+              onClick={() => setIsModalOpen(true)}
+              >
                 + New Upload Field
               </button>
             </div>
@@ -286,6 +292,7 @@ export default function Dashboard() {
 
         </div>
       </div>
+      <UploadFieldModal uploadFields={uploadFields} products={products} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </AppProvider>
   );
 }
