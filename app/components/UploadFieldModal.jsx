@@ -33,13 +33,13 @@ function CustomStepper({ currentStep }) {
 
 //------------- Step 1--------------
 function Step1Location({ currentStep, formData, setFormData, onNext, onClose, products, uploadFields }) {
-    
+
     // filters products if they are linked to another uploadfield.
     const usedProducts = uploadFields
         .flatMap(f => f.linkedProductIds ? f.linkedProductIds.split(",") : [])
         .filter(Boolean);
-        
-    const availableProducts = products.filter(p => !usedProducts.includes(p.id));    
+
+    const availableProducts = products.filter(p => !usedProducts.includes(p.id));
 
     const selectedIds = (formData.linkedProductIds || "").split(",").filter(Boolean);
     return (
@@ -83,28 +83,28 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
                 {/* Product */}
                 <div className="flex flex-col gap-1 mt-4">
                     <label className="text-sm font-medium text-gray-700">Product</label>
-                        {!formData.isGlobal && (
-                            <div className="flex flex-col gap-2 border border-gray-200 rounded-lg p-3 max-h-40 overflow-y-auto">
-                                {availableProducts.map((product)=>(
-                                    <label key={product.id} className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedIds.includes(product.id)}
-                                            onChange={(e)=>{
-                                                const ids = formData.linkedProductIds ? formData.linkedProductIds.split(",") : [];
-                                                if(e.target.checked){
-                                                    setFormData({...formData, linkedProductIds: [...ids, product.id].join(",")});
-                                                }else{
-                                                    setFormData({...formData, linkedProductIds: ids.filter(id => id!== product.id).join(",")});
-                                                }
-                                            }}
-                                            className="accent-[#008060]"
-                                        />
-                                        <span className="text-sm text-gray-700">{product.title}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        )}
+                    {!formData.isGlobal && (
+                        <div className="flex flex-col gap-2 border border-gray-200 rounded-lg p-3 max-h-40 overflow-y-auto">
+                            {availableProducts.map((product) => (
+                                <label key={product.id} className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedIds.includes(product.id)}
+                                        onChange={(e) => {
+                                            const ids = formData.linkedProductIds ? formData.linkedProductIds.split(",") : [];
+                                            if (e.target.checked) {
+                                                setFormData({ ...formData, linkedProductIds: [...ids, product.id].join(",") });
+                                            } else {
+                                                setFormData({ ...formData, linkedProductIds: ids.filter(id => id !== product.id).join(",") });
+                                            }
+                                        }}
+                                        className="accent-[#008060]"
+                                    />
+                                    <span className="text-sm text-gray-700">{product.title}</span>
+                                </label>
+                            ))}
+                        </div>
+                    )}
                     <p className="text-xs text-gray-500">Choose product for which upload button will be available.</p>
                 </div>
 
@@ -156,6 +156,92 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
     );
 }
 
+function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev }) {
+
+    return (
+        <div>
+            {/* Header */}
+            <div className="flex flex-col gap-2 justify-center items-center mt-2">
+                <h2 className="!font-bold !text-xl">Themes & Instructions🎨</h2>
+                <p className="!text-sm !text-gray-400">Choose a disply theme and add upload instructions for your customers</p>
+            </div>
+
+            <CustomStepper currentStep={currentStep} />
+
+            <div className="flex flex-col gap-2 px-3 py-3" >
+
+                {/* Location of Upload Button */}
+                <div className="flex flex-col gap-1">
+                    <label className=" text-sm text-gray-700 ml-1">Location of Upload Button</label>
+                    <select
+                        value={formData.buttonLocation}
+                        onChange={(e) => { setFormData({ ...formData, buttonLocation: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    >
+                        <option value={"PRODUCT_PAGE"}>Product Page</option>
+                    </select>
+                    <p className="!text-xs !text-gray-400 !ml-1">Choose where you want to see your upload button</p>
+                </div>
+
+                {/* Upload Button Name */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm text-gray-700 ml-1">Upload Button Name</label>
+                    <input
+                        type="text"
+                        placeholder="e.g Upload your file"
+                        value={formData.buttonName}
+                        onChange={(e) => { setFormData({ ...formData, buttonName: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060]"
+                    />
+                    <p className="!text-xs !text-gray-400 !ml-1">what will customer see written on the button</p>
+                </div>
+
+                {/* Display Theme */}
+                <div className="flex flex-col gap-1">
+                    <label className=" text-sm text-gray-700 ml-1">Display Theme</label>
+                    <select
+                        value={formData.displayTheme}
+                        onChange={(e) => { setFormData({ ...formData, displayTheme: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    >
+                        <option value={"DYNAMIC"}>Dynamic (Recommened)</option>
+                    </select>
+                    <p className="!text-xs !text-gray-400 !ml-1">Controls how upload widget looks on your page. Dynamic adapts to your theme</p>
+                </div>
+
+                {/* Upload instructions */}
+                <div className="flex flex-col gap-1">
+                    <label className=" text-sm text-gray-700 ml-1">Upload Instructions</label>
+                    <textarea
+                        type="text"
+                        placeholder="e.g Please upload high resolution image (min 300 DPI) in JPG or PNG format"
+                        value={formData.instructions}
+                        onChange={(e) => { setFormData({ ...formData, instructions: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060] h-20"
+                    />
+                    <p className="!text-xs !text-gray-400 !ml-1">These instuctions appear above the upload button on the product page to guide customers</p>
+                </div>
+
+                {/* Buttons */}
+                <div className="flex justify-between items-center mt-6">
+                    <button
+                        onClick={onPrev}
+                        className="text-sm border border-gray-200 rounded-lg px-4 py-2 text-gray-600 hover:bg-gray-50"
+                    >
+                        Previous
+                    </button>
+                    <button
+                        onClick={onNext}
+                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
+                    >
+                        Next Step →
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export default function UploadFieldModal({ isOpen, onClose, products, uploadFields }) {
 
     const [currentStep, setCurrentStep] = useState(1);
@@ -195,6 +281,7 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
             <div className="flex justify-center items-center w-full h-full fixed inset-0 z-50" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>{/* Outer Div */}
                 <div className="bg-white max-w-2xl w-full rounded-lg overflow-y-auto max-h-[90vh] px-3 py-3">
                     {currentStep === 1 && <Step1Location currentStep={currentStep} products={products} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(2)} onClose={onClose} uploadFields={uploadFields} />}
+                    {currentStep === 2 && <Step2Themes currentStep={currentStep} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />}
                 </div>
             </div>
 
