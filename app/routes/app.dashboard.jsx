@@ -1,85 +1,219 @@
 import { useState, useEffect } from "react";
 import { useLoaderData, useRevalidator } from "react-router";
 import { authenticate } from "../shopify.server";
-import {requireOnboarded} from "../utils/auth.server";
-import {AppProvider, Card, Button, BlockStack, Text} from "@shopify/polaris";
+import { requireOnboarded } from "../utils/auth.server";
+import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import "@shopify/polaris/build/esm/styles.css";
+import db from "../db.server";
 
-
+// ─── Icons ────────────────────────────────────────────────────────────────────
 const RefreshIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#0f172a] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>;
 const TotalUploadIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#00c48c] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>;
 const ActiveOrderIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#6366f1] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>;
 const StorageUsedIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#0ea5e9] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>;
+const EyeIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>;
+const EditIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
+const DotsIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>;
+const SearchIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 text-gray-400" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>;
+const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6"/></svg>;
+const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6"/></svg>;
 
-
-export const loader = async ({request}) => {
-  // session consists of store info and admin consists of shopify api client
-  const {session, admin} = await authenticate.admin(request);
-  const shop = session.shop //shop details
+// ─── Loader ───────────────────────────────────────────────────────────────────
+export const loader = async ({ request }) => {
+  const { session, admin } = await authenticate.admin(request);
+  const shop = session.shop;
 
   await requireOnboarded(shop);
 
-  const res = await admin.graphql(`
-      query{
-        shop{
-          name
-          email
-          myshopifyDomain
-          contactEmail
-        }
-      }
-    `);
+  const [shopRes, uploadFields] = await Promise.all([
+    admin.graphql(`query { shop { name email myshopifyDomain contactEmail } }`),
+    db.uploadField.findMany({
+      where: { shop },
+      orderBy: { createdAt: "asc" },
+      include: { _count: { select: { orders: true } } },
+    }),
+  ]);
 
-    const data = await res.json();
-    const shopData = data?.data?.shop;
-
-    return {shop , shopData};
-
+  const shopData = (await shopRes.json())?.data?.shop;
+  return { shopData, uploadFields };
 };
 
-export default function Dashboard(){
+// ─── Product Table ────────────────────────────────────────────────────────────
+const PAGE_SIZE = 3;
 
-  const {shopData} = useLoaderData();
+function ProductTable({ uploadFields }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+
+  const filtered = uploadFields.filter((f) =>
+    f.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const displayed = showAll
+    ? filtered
+    : filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+
+  const storageLabel = (loc) =>
+    loc === "APP_STORAGE" ? "App Storage" : loc === "GOOGLE_DRIVE" ? "Google Drive" : loc;
+
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 shadow-sm">
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-4">
+        <p className="font-semibold text-gray-900 text-sm">Product List</p>
+        <div className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-1.5 bg-gray-50">
+          <SearchIcon />
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); setShowAll(false); }}
+            className="text-sm bg-transparent outline-none text-gray-700 w-40"
+          />
+        </div>
+      </div>
+
+      {/* Column Headers */}
+      <div className="grid grid-cols-[48px_1fr_120px_110px_70px] px-5 py-3 text-xs text-gray-400 font-medium bg-gray-50 mx-4 rounded-lg mb-1">
+        <span>S.No</span>
+        <span>Product Name</span>
+        <span className="text-center">Uploads</span>
+        <span>Stored At</span>
+        <span className="text-right pr-6">Actions</span>
+      </div>
+
+      {/* Rows */}
+      {displayed.length === 0 ? (
+        <div className="py-12 text-center text-sm text-gray-400">
+          {uploadFields.length === 0
+            ? "No upload fields yet. Create one to get started."
+            : "No results found."}
+        </div>
+      ) : (
+        displayed.map((field, index) => {
+          const sno = showAll ? index + 1 : (page - 1) * PAGE_SIZE + index + 1;
+          return (
+            <div
+              key={field.id}
+             className="grid grid-cols-[48px_1fr_120px_110px_70px] px-4 py-3.5 items-center bg-gray-50 mx-4 rounded-lg mb-1.5 hover:bg-gray-100 cursor-pointer transition-colors"
+            >
+              <span className="text-sm text-gray-400">{sno}</span>
+              <span className="text-sm font-medium text-gray-900 truncate pr-4">{field.name}</span>
+              <span className="text-sm text-gray-600 text-center">{field._count.orders} uploads</span>
+              <span className="text-sm text-gray-600">{storageLabel(field.storageLocation)}</span>
+              <div className="flex items-center justify-end gap-2">
+                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="View">
+                  <EyeIcon />
+                </button>
+                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="Edit">
+                  <EditIcon />
+                </button>
+                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="More">
+                  <DotsIcon />
+                </button>
+              </div>
+            </div>
+          );
+        })
+      )}
+
+      {/* Footer */}
+      {uploadFields.length > 0 && (
+        <div className="flex items-center justify-between px-5 py-3">
+          <p className="text-xs text-gray-400">
+            Showing {displayed.length} of {filtered.length} products
+          </p>
+          {!showAll ? (
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
+              >
+                <ChevronLeft />
+              </button>
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setPage(i + 1)}
+                  className={`w-7 h-7 rounded-md text-xs font-medium ${page === i + 1 ? "bg-[#008060] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
+              >
+                <ChevronRight />
+              </button>
+              <button
+                onClick={() => setShowAll(true)}
+                className="text-xs text-[#008060] font-medium hover:underline ml-2"
+              >
+                View all products →
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => { setShowAll(false); setPage(1); }}
+              className="text-xs text-[#008060] font-medium hover:underline"
+            >
+              Show less ↑
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main ─────────────────────────────────────────────────────────────────────
+export default function Dashboard() {
+  const { shopData, uploadFields } = useLoaderData();
   const { revalidate } = useRevalidator();
   const [dateRange, setDateRange] = useState("30");
 
-  const ownerInitial = shopData?.name?.charAt(0).toUpperCase() || "M";
   const greeting = shopData?.name || "Merchant";
 
   const dateRangeLabel = {
-  "7": "last 7 days",
-  "30": "last month",
-  "90": "last 3 months",
-  "180": "last 6 months",
-  "365": "last year"
-};
+    "7": "last 7 days",
+    "30": "last month",
+    "90": "last 3 months",
+    "180": "last 6 months",
+    "365": "last year",
+  };
 
-  return(
+  useEffect(() => {
+    const handler = () => {
+      if (document.visibilityState === "visible") revalidate();
+    };
+    document.addEventListener("visibilitychange", handler);
+    return () => document.removeEventListener("visibilitychange", handler);
+  }, []);
+
+  return (
     <AppProvider i18n={enTranslations}>
       <div className="min-h-screen bg-[#f1f2f4]">
+        <div className="max-w-7xl mx-auto px-2 py-8">
 
-      {/*Main Content */}
-      <div className="max-w-7xl mx-auto px-2 py-8">
-
-        {/*Header Section */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
-
-            {/* Left Greeting */}
+          {/* Header */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
             <div className="flex flex-col gap-1">
               <p className="text-xs text-gray-500 mb-1">Dashboard</p>
               <h1 style={{ fontSize: "20px", fontWeight: "700" }} className="text-gray-900">Welcome back, {greeting} 👋</h1>
               <p className="text-sm text-gray-500 mt-1">Here's what's happening with your Upload studio today</p>
             </div>
-
-            {/*Right Action */}
             <div className="flex flex-wrap items-center gap-3">
-
-              {/* Date Range Dropdown */}
               <select
-              value = {dateRange}
-              onChange={(e)=>setDateRange(e.target.value)}
-              className="text-sm border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 cursor-pointer"
+                value={dateRange}
+                onChange={(e) => setDateRange(e.target.value)}
+                className="text-sm border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 cursor-pointer"
               >
                 <option value="7">Last 7 days</option>
                 <option value="30">Last 30 days</option>
@@ -87,35 +221,27 @@ export default function Dashboard(){
                 <option value="180">Last 6 months</option>
                 <option value="365">Last 1 year</option>
               </select>
-
-              {/* Refresh Button */}
               <button
-              onClick={revalidate}
-              className="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 flex items-center gap-2 hover:bg-gray-50"
+                onClick={revalidate}
+                className="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 flex items-center gap-2 hover:bg-gray-50"
               >
                 <RefreshIcon /> Refresh
               </button>
-
-              {/* New Upload Field Button */}
-              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52] ">
-                  + New Upload Field
+              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52]">
+                + New Upload Field
               </button>
             </div>
-        </div>
+          </div>
 
-        {/* State Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
-
-           {/* Total Uploads */}
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
             <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg">
-                    <TotalUploadIcon />
-                </div>
+                <div className="bg-[#e6f2f0] p-2 rounded-lg"><TotalUploadIcon /></div>
                 <span className="text-[#008060] text-xs font-semibold">---</span>
               </div>
-                  <p className="text-2xl font-bold text-gray-900">--</p>
-                  <p className="text-sm text-gray-500 mt-1">Total Uploads</p>
+              <p className="text-2xl font-bold text-gray-900">--</p>
+              <p className="text-sm text-gray-500 mt-1">Total Uploads</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full h-1.5">
                   <div className="bg-[#008060] h-1.5 rounded-full w-[60%]"></div>
@@ -124,45 +250,42 @@ export default function Dashboard(){
               </div>
             </div>
 
-            {/* Active Orders*/}
             <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg">
-                    <ActiveOrderIcon />
-                </div>
+                <div className="bg-[#e6f2f0] p-2 rounded-lg"><ActiveOrderIcon /></div>
                 <span className="text-[#008060] text-xs font-semibold">---</span>
               </div>
-                  <p className="text-2xl font-bold text-gray-900">--</p>
-                  <p className="text-sm text-gray-500 mt-1">Active Orders</p>
+              <p className="text-2xl font-bold text-gray-900">--</p>
+              <p className="text-sm text-gray-500 mt-1">Active Orders</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                  <div className="bg-[#008060] h-1.5 rounded-full w-[60%]"></div>
+                  <div className="bg-indigo-500 h-1.5 rounded-full w-[60%]"></div>
                 </div>
                 <p className="text-xs text-gray-400 whitespace-nowrap w-24">vs {dateRangeLabel[dateRange]}</p>
               </div>
             </div>
 
-          {/* Storage Used */}
             <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg">
-                    <StorageUsedIcon />
-                </div>
+                <div className="bg-[#e6f2f0] p-2 rounded-lg"><StorageUsedIcon /></div>
                 <span className="text-[#008060] text-xs font-semibold">---</span>
               </div>
-                  <p className="text-2xl font-bold text-gray-900">--</p>
-                  <p className="text-sm text-gray-500 mt-1">Storage Used</p>
+              <p className="text-2xl font-bold text-gray-900">--</p>
+              <p className="text-sm text-gray-500 mt-1">Storage Used</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                  <div className="bg-[#008060] h-1.5 rounded-full w-[60%]"></div>
+                  <div className="bg-[#0ea5e9] h-1.5 rounded-full w-[60%]"></div>
                 </div>
                 <p className="text-xs text-gray-400 whitespace-nowrap w-24">vs ---</p>
               </div>
             </div>
+          </div>
+
+          {/* Product List */}
+          <ProductTable uploadFields={uploadFields} />
 
         </div>
       </div>
-      </div>
     </AppProvider>
-  )
+  );
 }

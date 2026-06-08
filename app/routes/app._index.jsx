@@ -122,9 +122,6 @@ function Step1Theme({ activeTheme, shop, onNext }) {
 
   const storeUrl = shop?.replace(".myshopify.com", "");
   const themeId = activeTheme?.id?.replace("gid://shopify/OnlineStoreTheme/", "");
-  console.log("storeUrl:", storeUrl);
-  console.log("themeId:", themeId);
-  console.log("activeTheme:", activeTheme);
   const editorUrl = `https://admin.shopify.com/store/${storeUrl}/themes/${themeId}/editor`;
 
   // POLL every 5 seconds
