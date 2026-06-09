@@ -81,7 +81,7 @@ function ProductTable({ uploadFields }) {
       </div>
 
       {/* Column Headers */}
-      <div className="grid grid-cols-[48px_1fr_120px_110px_70px] px-5 py-3 text-xs text-gray-400 font-medium bg-gray-50 mx-4 rounded-lg mb-1">
+      <div className="grid grid-cols-[48px_1fr_120px_110px_70px] px-5 py-3 text-xs text-gray-600 font-medium bg-gray-50 mx-4 rounded-lg mb-1">
         <span>S.No</span>
         <span>Product Name</span>
         <span className="text-center">Uploads</span>

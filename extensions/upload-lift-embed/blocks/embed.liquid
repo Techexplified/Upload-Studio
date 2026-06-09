@@ -1,7 +1,12 @@
+{% if product %}
 <script>
-  // Upload Lift app embed
-  console.log('Upload Lift embed loaded');
+  window.__uploadStudio = {
+    shop: {{ shop.permanent_domain | json }},
+    productId: {{ product.id | json }},
+    appUrl: "https://solomon-mails-built-basics.trycloudflare.com"
+  };
 </script>
+{% endif %}
 
 {% schema %}
 {
