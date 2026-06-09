@@ -105,7 +105,7 @@
         <div style="font-size: 13px; color: #637381; margin-top: 4px;">Drag your image file anywhere in this box</div>
       </div>
 
-      <input type="file" id="us-file-input" style="display:none" accept=".jpg,.jpeg,.png,.pdf"/>
+      <input type="file" id="us-file-input" style="display:none"/>
 
       <button id="us-choose-btn" style="
         width: 100%;
@@ -170,6 +170,7 @@
     modal.style.display = "none";
     handleFileSelected(file);
   });
+
 
   // Edit Photo Modal
   const editModal = document.createElement("div");
@@ -322,10 +323,32 @@
 
 
   function handleFileSelected(file) {
+    const error = validate(file, config);
+    if (error) {
+      alert(error);
+      return;
+    }
+
+    const ext = file.name.split(".").pop().toUpperCase();
+    if (ext === "PDF") {
+      showFileUploaded(file);
+      return;
+    }
+
     const objectUrl = URL.createObjectURL(file);
     openEditModal(file, objectUrl);
   }
 
+  function validate(file, config) {
+    let ext = file.name.split(".").pop().toUpperCase();
+    if (ext === "JPEG") ext = "JPG";
+    const allowedTypes = config.fileTypes.split(",");
+    if (!allowedTypes.includes(ext)) return "Allowed File Types- JPG,PNG,PDF"
+    if (file.size / (1024 * 1024) > config.maxFileSize) {
+      return `Max file size is ${config.maxFileSize}MB`
+    }
+    return null;
+  }
 
   // Disable Add to Cart if condition is YES
   if (config.condition === "YES") {
