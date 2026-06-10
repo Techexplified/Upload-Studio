@@ -33,10 +33,11 @@ function CustomStepper({ currentStep }) {
 }
 
 //------------- Step 1--------------
-function Step1Location({ currentStep, formData, setFormData, onNext, onClose, products, uploadFields }) {
+function Step1Location({ currentStep, formData, setFormData, onNext, onClose, products, uploadFields, editingField }) {
 
     // filters products if they are linked to another uploadfield.
     const usedProducts = uploadFields
+        .filter(f => f.id !== editingField?.id) // exclude current field
         .flatMap(f => f.linkedProductIds ? f.linkedProductIds.split(",") : [])
         .filter(Boolean);
 
@@ -359,7 +360,7 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
 
             <div className="flex justify-center items-center w-full h-full fixed inset-0 z-50" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>{/* Outer Div */}
                 <div className="bg-white max-w-2xl w-full rounded-lg overflow-y-auto max-h-[90vh] px-3 py-3">
-                    {currentStep === 1 && <Step1Location currentStep={currentStep} products={products} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(2)} onClose={onClose} uploadFields={uploadFields} />}
+                    {currentStep === 1 && <Step1Location currentStep={currentStep} products={products} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(2)} onClose={onClose} uploadFields={uploadFields} editingField={editingField} />}
                     {currentStep === 2 && <Step2Themes currentStep={currentStep} formData={formData} setFormData={setFormData} handleFinish={handleFinish} onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />}
                 </div>
             </div>
