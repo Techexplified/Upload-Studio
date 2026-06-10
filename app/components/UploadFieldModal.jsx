@@ -1,4 +1,5 @@
-import { useState, Fragment } from "react";
+import { useState, Fragment, useEffect } from "react";
+import { useFetcher } from "react-router";
 import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import "@shopify/polaris/build/esm/styles.css";
@@ -52,12 +53,23 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
             <CustomStepper currentStep={currentStep} />
             <div className="flex flex-col gap-2 px-3 py-3" >
 
-                {/* Upload Loaction */}
+                {/* Apply to all products? */}
                 <div className="flex flex-col gap-2">
                     <h3 className="!text-sm !font-semibold text-gray-900 flex items-center gap-1"> Upload Location</h3>
                     <div
                         className={`flex justify-between items-center px-4 py-3 rounded-lg border cursor-pointer ${formData.isGlobal ? "bg-[#f0faf5] border-[#008060]" : "bg-gray-50 border-gray-200"}`}
-                        onClick={() => setFormData({ ...formData, isGlobal: !formData.isGlobal })}
+                        onClick={() => {
+                            const newIsGlobal = !formData.isGlobal;
+                            if (newIsGlobal) {
+                                setFormData({
+                                    ...formData,
+                                    isGlobal: true,
+                                    linkedProductIds: availableProducts.map(p => p.id).join(",")
+                                });
+                            } else {
+                                setFormData({ ...formData, isGlobal: false, linkedProductIds: "" });
+                            }
+                        }}
                     >
                         <span className={`text-sm font-medium ${formData.isGlobal ? "text-[#008060]" : "text-gray-700"}`}>Apply to all products</span>
                         <div className={`w-10 h-5 rounded-full transition-colors ${formData.isGlobal ? "bg-[#008060]" : "bg-gray-300"}`}>
@@ -156,7 +168,7 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
     );
 }
 
-function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev }) {
+function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handleFinish }) {
 
     return (
         <div>
@@ -231,10 +243,10 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev }) {
                         Previous
                     </button>
                     <button
-                        onClick={onNext}
+                        onClick={handleFinish}
                         className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
                     >
-                        Next Step →
+                        Finish Setup
                     </button>
                 </div>
             </div>
@@ -270,6 +282,70 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
         isEnabled: true,
     });
 
+    useEffect(() => {
+        if (!isOpen) {
+            setCurrentStep(1);
+            setFormData({
+                name: "",
+                isGlobal: false,
+                linkedProductIds: "",
+                condition: "NO",
+                storageLocation: "APP_STORAGE",
+                buttonLocation: "PRODUCT_PAGE",
+                buttonName: "",
+                displayTheme: "DYNAMIC",
+                instructions: "",
+                minFileSize: null,
+                maxFileSize: 5,
+                fileTypes: "JPG,PNG,PDF",
+                maxNoOfFiles: 1,
+                filePreview: true,
+                showPreviouslyUsed: true,
+                fileSavesAs: "PNG",
+                minWidth: null,
+                minHeight: null,
+                imageCropping: "ALLOWED",
+                imageRotation: "ALLOWED",
+                aiBackgroundRemover: "",
+                isEnabled: true,
+            });
+        }
+    }, [isOpen]);
+
+    // inside component
+    const fetcher = useFetcher();
+
+    const handleFinish = () => {
+        const fd = new FormData();
+        fd.append("intent", "create_upload_field");
+        fd.append("data", JSON.stringify({
+            name: formData.name,
+            isGlobal: formData.isGlobal,
+            linkedProductIds: formData.linkedProductIds,
+            condition: formData.condition,
+            storageLocation: formData.storageLocation,
+            buttonLocation: formData.buttonLocation,
+            buttonName: formData.buttonName,
+            displayTheme: formData.displayTheme,
+            instructions: formData.instructions,
+            minFileSize: formData.minFileSize,
+            maxFileSize: formData.maxFileSize,
+            fileTypes: formData.fileTypes,
+            maxNoOfFiles: formData.maxNoOfFiles,
+            filePreview: formData.filePreview,
+            showPreviouslyUsed: formData.showPreviouslyUsed,
+            fileSavesAs: formData.fileSavesAs,
+            minWidth: formData.minWidth,
+            minHeight: formData.minHeight,
+            imageCropping: formData.imageCropping,
+            imageRotation: formData.imageRotation,
+            aiBackgroundRemover: formData.aiBackgroundRemover,
+            isEnabled: formData.isEnabled,
+        }));
+        fetcher.submit(fd, { method: "post", action: "/app/dashboard" });
+        onClose();
+    };
+
     if (!isOpen) {
         return null;
     }
@@ -281,7 +357,7 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
             <div className="flex justify-center items-center w-full h-full fixed inset-0 z-50" style={{ backgroundColor: "rgba(0,0,0,0.4)" }}>{/* Outer Div */}
                 <div className="bg-white max-w-2xl w-full rounded-lg overflow-y-auto max-h-[90vh] px-3 py-3">
                     {currentStep === 1 && <Step1Location currentStep={currentStep} products={products} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(2)} onClose={onClose} uploadFields={uploadFields} />}
-                    {currentStep === 2 && <Step2Themes currentStep={currentStep} formData={formData} setFormData={setFormData} onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />}
+                    {currentStep === 2 && <Step2Themes currentStep={currentStep} formData={formData} setFormData={setFormData} handleFinish={handleFinish} onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />}
                 </div>
             </div>
 

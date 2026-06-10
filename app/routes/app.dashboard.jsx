@@ -42,6 +42,21 @@ export const loader = async ({ request }) => {
   return { shopData, uploadFields, products };
 };
 
+export const action = async ({ request }) => {
+  const { session } = await authenticate.admin(request);
+  const shop = session.shop;
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+
+  if (intent === "create_upload_field") {
+    const data = JSON.parse(formData.get("data"));
+    await db.uploadField.create({
+      data: { shop, ...data }
+    });
+    return { success: true };
+  }
+};
+
 // ─── Product Table ────────────────────────────────────────────────────────────
 const PAGE_SIZE = 3;
 
@@ -181,7 +196,7 @@ export default function Dashboard() {
   const { shopData, uploadFields, products } = useLoaderData();
   const { revalidate } = useRevalidator();
   const [dateRange, setDateRange] = useState("30");
-  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const greeting = shopData?.name || "Merchant";
 
