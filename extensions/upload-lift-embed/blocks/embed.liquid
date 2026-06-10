@@ -3,7 +3,9 @@
   window.__uploadStudio = {
     shop: {{ shop.permanent_domain | json }},
     productId: {{ product.id | json }},
-    appUrl: "https://butler-marathon-serves-mainland.trycloudflare.com"
+    appUrl: "https://flush-relying-genuine-specification.trycloudflare.com",
+    buttonColor: "{{ block.settings.button_color }}",
+    buttonTextColor: "{{ block.settings.button_text_color }}"
   };
 </script>
 {% endif %}
@@ -15,6 +17,20 @@
 {
   "name": "Upload Studio Embed",
   "target": "head",
-  "javascript": "upload-lift.js"
+  "javascript": "upload-lift.js",
+  "settings": [
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button Color",
+      "default": "#008060"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    }
+  ]
 }
 {% endschema %}

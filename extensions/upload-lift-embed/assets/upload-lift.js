@@ -1,5 +1,5 @@
 (async () => {
-  const { shop, productId, appUrl } = window.__uploadStudio || {};
+  const { shop, productId, appUrl,  buttonColor, buttonTextColor } = window.__uploadStudio || {};
   if (!shop || !productId || !appUrl) return;
 
   const res = await fetch(`${appUrl}/api/upload-fields?shop=${shop}&productId=${productId}`);
@@ -9,14 +9,18 @@
 
   const config = data.config;
 
+  // Dynamic Themes for button
+  const btnBg = `var(--color-button, ${buttonColor || '#008060'})`;
+  const btnText = `var(--color-button-text, ${buttonTextColor || '#ffffff'})`;
+
   //SVGs
   const UploadIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`;
   const CloudUploadIcon = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>`;
-  const CropIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>`;
+  const CropIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>`;
   const RotateIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`;
   const RemoveBgIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>`;
-  const FolderIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>`;
-  const EditPhotoIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" x2="22" y1="5" y2="5"/><line x1="19" x2="19" y1="2" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`;
+  const FolderIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>`;
+  const EditPhotoIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" x2="22" y1="5" y2="5"/><line x1="19" x2="19" y1="2" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`;
 
 
   // Find Add to Cart button
@@ -30,9 +34,9 @@
     <div style="margin: 16px 0; font-family: inherit;">
       <button id="us-upload-btn" type="button" style="
         width: 100%;
-        background: #008060;
-        color: white;
-        border: none;
+        background: ${btnBg};
+        color: ${btnText};
+        border: 1px solid black;
         border-radius: 8px;
         padding: 12px 20px;
         font-size: 15px;
@@ -93,7 +97,7 @@
       </div>
 
       <div id="us-dropzone" style="
-        border: 2px dashed #008060;
+        border: 2px dashed ${btnBg};
         border-radius: 12px;
         padding: 40px 20px;
         text-align: center;
@@ -109,8 +113,8 @@
 
       <button id="us-choose-btn" style="
         width: 100%;
-        background: #008060;
-        color: white;
+        background: ${btnBg};
+        color: ${btnText};
         border: none;
         border-radius: 8px;
         padding: 12px;
@@ -188,11 +192,11 @@
   <div style="background: white; border-radius: 16px; width: 90%; max-width: 560px; font-family: inherit; overflow: hidden;">
     
     <!-- Header -->
-    <div style="background: #008060; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
-      <div style="color: white; font-weight: 500; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 3px;">${EditPhotoIcon} Edit Photo</div>
+    <div style="background: ${btnBg}; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;">
+      <div style="color: ${btnText}; font-weight: 500; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 3px;">${EditPhotoIcon} Edit Photo</div>
       <div style="display: flex; gap: 8px;">
         <button id="us-discard-btn" style="background: white; color: #008060; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer;">Discard</button>
-        <button id="us-save-btn" style="background: #005c45; color: white; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer;">Save</button>
+        <button id="us-save-btn" style="background: #005c45; color: ${btnText}; border: none; border-radius: 6px; padding: 6px 14px; font-weight: 600; cursor: pointer;">Save</button>
       </div>
     </div>
 
@@ -205,7 +209,7 @@
 <div style="padding: 16px; display: flex; gap: 10px; justify-content: center;">
   
   <div style="position: relative;">
-    <button id="us-crop-btn" style="background: #008060; color: white; border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+    <button id="us-crop-btn" style="background: #e6f2f0; color: #008060; border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;">
       ${CropIcon}
       <span style="font-size: 11px; letter-spacing: 0.05em;">CROP</span>
     </button>
@@ -298,7 +302,7 @@
         <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
         <div>
           <div style="font-size: 13px; font-weight: 600; color: #212b36;">${file.name}</div>
-          <div style="font-size: 11px; color: #637381;">${(file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #008060;">✓ Uploaded</span></div>
+          <div style="font-size: 11px; color: #637381;">${(file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: ${btnBg};">✓ Uploaded</span></div>
         </div>
       </div>
       <span id="us-remove-file" style="cursor: pointer; color: #aaa; font-size: 18px;">✕</span>
