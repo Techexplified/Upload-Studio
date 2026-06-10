@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLoaderData, useRevalidator } from "react-router";
+import { useLoaderData, useRevalidator, useFetcher } from "react-router";
 import { authenticate } from "../shopify.server";
 import { requireOnboarded } from "../utils/auth.server";
 import { AppProvider } from "@shopify/polaris";
@@ -9,16 +9,16 @@ import db from "../db.server";
 import UploadFieldModal from "../components/UploadFieldModal.jsx";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
-const RefreshIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#0f172a] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>;
-const TotalUploadIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#00c48c] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>;
-const ActiveOrderIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#6366f1] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>;
-const StorageUsedIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#0ea5e9] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>;
-const EyeIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>;
-const EditIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>;
-const DotsIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>;
-const SearchIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 text-gray-400" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>;
-const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6"/></svg>;
-const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6"/></svg>;
+const RefreshIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#0f172a] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg>;
+const TotalUploadIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#00c48c] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M12 12v9" /><path d="m16 16-4-4-4 4" /></svg>;
+const ActiveOrderIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#6366f1] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m7.5 4.27 9 5.15" /><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>;
+const StorageUsedIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#0ea5e9] fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><line x1="22" x2="2" y1="12" y2="12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /><line x1="6" x2="6.01" y1="16" y2="16" /><line x1="10" x2="10.01" y1="16" y2="16" /></svg>;
+const EyeIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>;
+const EditIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>;
+const DotsIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>;
+const SearchIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 text-gray-400" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>;
+const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" /></svg>;
+const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6" /></svg>;
 
 // ─── Loader ───────────────────────────────────────────────────────────────────
 export const loader = async ({ request }) => {
@@ -55,15 +55,26 @@ export const action = async ({ request }) => {
     });
     return { success: true };
   }
+
+  if (intent === "toggle_enable") {
+    const id = formData.get("id");
+    const isEnabled = formData.get("isEnabled") === "true";
+    await db.uploadField.update({
+      where: { id },
+      data: { isEnabled: !isEnabled },
+    });
+    return { success: true };
+  }
 };
 
 // ─── Product Table ────────────────────────────────────────────────────────────
 const PAGE_SIZE = 3;
 
-function ProductTable({ uploadFields }) {
+function ProductTable({ uploadFields, onEdit, onToggleEnable }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
+  const [openDotsId, setOpenDotsId] = useState(null);
 
   const filtered = uploadFields.filter((f) =>
     f.name.toLowerCase().includes(search.toLowerCase())
@@ -96,7 +107,7 @@ function ProductTable({ uploadFields }) {
       </div>
 
       {/* Column Headers */}
-      <div className="grid grid-cols-[48px_1fr_120px_110px_70px] px-5 py-3 text-xs text-gray-600 font-medium bg-gray-50 mx-4 rounded-lg mb-1">
+      <div className="grid grid-cols-[48px_1fr_140px_110px_80px] px-3.5 py-3 text-sm text-gray-600 font-medium bg-gray-50 mx-4 rounded-lg mb-1">
         <span>S.No</span>
         <span>Product Name</span>
         <span className="text-center">Uploads</span>
@@ -117,22 +128,39 @@ function ProductTable({ uploadFields }) {
           return (
             <div
               key={field.id}
-             className="grid grid-cols-[48px_1fr_120px_110px_70px] px-4 py-3.5 items-center bg-gray-50 mx-4 rounded-lg mb-1.5 hover:bg-gray-100 cursor-pointer transition-colors"
+              className={`grid grid-cols-[48px_1fr_140px_110px_80px] px-4 py-3.5 items-center mx-4 rounded-lg mb-1.5 hover:bg-gray-100 cursor-pointer transition-colors ${field.isEnabled ? "bg-gray-50" : "bg-gray-100 opacity-50"} `}
             >
               <span className="text-sm text-gray-400">{sno}</span>
               <span className="text-sm font-medium text-gray-900 truncate pr-4">{field.name}</span>
               <span className="text-sm text-gray-600 text-center">{field._count.orders} uploads</span>
               <span className="text-sm text-gray-600">{storageLabel(field.storageLocation)}</span>
-              <div className="flex items-center justify-end gap-2">
-                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="View">
-                  <EyeIcon />
-                </button>
-                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="Edit">
+              <div className="flex items-center relative">
+                <button
+                  onClick={(e) => { console.log("edit clicked", field); e.stopPropagation(); onEdit(field); }}
+                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                  title="Edit"
+                >
                   <EditIcon />
                 </button>
-                <button className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors" title="More">
-                  <DotsIcon />
-                </button>
+                <div className="relative">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); setOpenDotsId(openDotsId === field.id ? null : field.id); }}
+                    className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                    title="More"
+                  >
+                    <DotsIcon />
+                  </button>
+                  {openDotsId === field.id && (
+                    <div className="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[140px]">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onToggleEnable(field); setOpenDotsId(null); }}
+                        className="w-full text-left px-4 py-2.5 text-sm cursor-pointer text-gray-700 hover:bg-gray-50"
+                      >
+                        {field.isEnabled ? "Disable" : "Enable"}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -140,54 +168,56 @@ function ProductTable({ uploadFields }) {
       )}
 
       {/* Footer */}
-      {uploadFields.length > 0 && (
-        <div className="flex items-center justify-between px-5 py-3">
-          <p className="text-xs text-gray-400">
-            Showing {displayed.length} of {filtered.length} products
-          </p>
-          {!showAll ? (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
-              >
-                <ChevronLeft />
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => (
+      {
+        uploadFields.length > 0 && (
+          <div className="flex items-center justify-between px-5 py-3">
+            <p className="text-xs text-gray-400">
+              Showing {displayed.length} of {filtered.length} products
+            </p>
+            {!showAll ? (
+              <div className="flex items-center gap-2">
                 <button
-                  key={i}
-                  onClick={() => setPage(i + 1)}
-                  className={`w-7 h-7 rounded-md text-xs font-medium ${page === i + 1 ? "bg-[#008060] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
                 >
-                  {i + 1}
+                  <ChevronLeft />
                 </button>
-              ))}
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setPage(i + 1)}
+                    className={`w-7 h-7 rounded-md text-xs font-medium ${page === i + 1 ? "bg-[#008060] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
+                >
+                  <ChevronRight />
+                </button>
+                <button
+                  onClick={() => setShowAll(true)}
+                  className="text-xs text-[#008060] font-medium hover:underline ml-2"
+                >
+                  View all products →
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="p-1.5 rounded-md border border-gray-200 text-gray-500 disabled:opacity-30 hover:bg-gray-50"
+                onClick={() => { setShowAll(false); setPage(1); }}
+                className="text-xs text-[#008060] font-medium hover:underline"
               >
-                <ChevronRight />
+                Show less ↑
               </button>
-              <button
-                onClick={() => setShowAll(true)}
-                className="text-xs text-[#008060] font-medium hover:underline ml-2"
-              >
-                View all products →
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => { setShowAll(false); setPage(1); }}
-              className="text-xs text-[#008060] font-medium hover:underline"
-            >
-              Show less ↑
-            </button>
-          )}
-        </div>
-      )}
-    </div>
+            )}
+          </div>
+        )
+      }
+    </div >
   );
 }
 
@@ -196,7 +226,16 @@ export default function Dashboard() {
   const { shopData, uploadFields, products } = useLoaderData();
   const { revalidate } = useRevalidator();
   const [dateRange, setDateRange] = useState("30");
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const fetcher = useFetcher();
+  const [editingField, setEditingField] = useState(null);
+
+  const handleToggleEnable = (field) => {
+    const fd = new FormData();
+    fd.append("intent", "toggle_enable");
+    fd.append("id", field.id);
+    fd.append("isEnabled", String(field.isEnabled));
+    fetcher.submit(fd, { method: "post" });
+  };
 
   const greeting = shopData?.name || "Merchant";
 
@@ -247,7 +286,7 @@ export default function Dashboard() {
                 <RefreshIcon /> Refresh
               </button>
               <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52]"
-              onClick={() => setIsModalOpen(true)}
+                onClick={() => { console.log("new field clicked"); setEditingField({}); }}
               >
                 + New Upload Field
               </button>
@@ -303,11 +342,12 @@ export default function Dashboard() {
           </div>
 
           {/* Product List */}
-          <ProductTable uploadFields={uploadFields} />
+          <ProductTable uploadFields={uploadFields}   onEdit={(field) => setEditingField(field)} onToggleEnable={handleToggleEnable} />
 
         </div>
       </div>
-      <UploadFieldModal uploadFields={uploadFields} products={products} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      {console.log("editingField:", editingField, "isOpen:", editingField !== null)}
+      <UploadFieldModal uploadFields={uploadFields} products={products} isOpen={editingField !== null} onClose={() => setEditingField(null)} editingField={editingField} />
     </AppProvider>
   );
 }

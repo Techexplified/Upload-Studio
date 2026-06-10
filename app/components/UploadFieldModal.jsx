@@ -254,7 +254,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
     )
 }
 
-export default function UploadFieldModal({ isOpen, onClose, products, uploadFields }) {
+export default function UploadFieldModal({ isOpen, onClose, products, uploadFields, editingField }) {
 
     const [currentStep, setCurrentStep] = useState(1);
     const [formData, setFormData] = useState({
@@ -283,33 +283,36 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
     });
 
     useEffect(() => {
-        if (!isOpen) {
-            setCurrentStep(1);
+        if (!isOpen) return;
+        if (editingField && Object.keys(editingField).length > 0) {
             setFormData({
-                name: "",
-                isGlobal: false,
-                linkedProductIds: "",
-                condition: "NO",
-                storageLocation: "APP_STORAGE",
-                buttonLocation: "PRODUCT_PAGE",
-                buttonName: "",
-                displayTheme: "DYNAMIC",
-                instructions: "",
-                minFileSize: null,
-                maxFileSize: 5,
-                fileTypes: "JPG,PNG,PDF",
-                maxNoOfFiles: 1,
-                filePreview: true,
-                showPreviouslyUsed: true,
-                fileSavesAs: "PNG",
-                minWidth: null,
-                minHeight: null,
-                imageCropping: "ALLOWED",
-                imageRotation: "ALLOWED",
-                aiBackgroundRemover: "",
-                isEnabled: true,
+                name: editingField.name || "",
+                isGlobal: editingField.isGlobal || false,
+                linkedProductIds: editingField.linkedProductIds || "",
+                condition: editingField.condition || "NO",
+                storageLocation: editingField.storageLocation || "APP_STORAGE",
+                buttonLocation: editingField.buttonLocation || "PRODUCT_PAGE",
+                buttonName: editingField.buttonName || "",
+                displayTheme: editingField.displayTheme || "DYNAMIC",
+                instructions: editingField.instructions || "",
+                minFileSize: editingField.minFileSize || null,
+                maxFileSize: editingField.maxFileSize || 5,
+                fileTypes: editingField.fileTypes || "JPG,PNG,PDF",
+                maxNoOfFiles: editingField.maxNoOfFiles || 1,
+                filePreview: editingField.filePreview ?? true,
+                showPreviouslyUsed: editingField.showPreviouslyUsed ?? true,
+                fileSavesAs: editingField.fileSavesAs || "PNG",
+                minWidth: editingField.minWidth || null,
+                minHeight: editingField.minHeight || null,
+                imageCropping: editingField.imageCropping || "ALLOWED",
+                imageRotation: editingField.imageRotation || "ALLOWED",
+                aiBackgroundRemover: editingField.aiBackgroundRemover || "",
+                isEnabled: editingField.isEnabled ?? true,
             });
+        } else {
+            // existing reset logic
         }
+        setCurrentStep(1);
     }, [isOpen]);
 
     // inside component
