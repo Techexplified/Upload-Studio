@@ -1,5 +1,5 @@
 (async () => {
-  const { shop, productId, appUrl,  buttonColor, buttonTextColor } = window.__uploadStudio || {};
+  const { shop, productId, appUrl, buttonColor, buttonTextColor } = window.__uploadStudio || {};
   if (!shop || !productId || !appUrl) return;
 
   const res = await fetch(`${appUrl}/api/upload-fields?shop=${shop}&productId=${productId}`);
@@ -10,8 +10,8 @@
   const config = data.config;
 
   // Dynamic Themes for button
-const btnBg = `var(--color-button, #008060)`;
-const btnText = `var(--color-button-text, #ffffff)`;
+  const btnBg = `var(--color-button, #008060)`;
+  const btnText = `var(--color-button-text, #ffffff)`;
 
   //SVGs
   const UploadIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`;
@@ -151,7 +151,7 @@ const btnText = `var(--color-button-text, #ffffff)`;
   });
 
   // File selected
-  document.getElementById("us-file-input").addEventListener("change", (e) => {
+  document.getElementById("us-file-input").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     modal.style.display = "none";
@@ -167,7 +167,7 @@ const btnText = `var(--color-button-text, #ffffff)`;
   dropzone.addEventListener("dragleave", () => {
     dropzone.style.background = "transparent";
   });
-  dropzone.addEventListener("drop", (e) => {
+  dropzone.addEventListener("drop", async (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
     if (!file) return;
@@ -290,16 +290,18 @@ const btnText = `var(--color-button-text, #ffffff)`;
   // Save
   document.getElementById("us-save-btn").addEventListener("click", () => {
     if (!cropper) return;
-    cropper.getCroppedCanvas().toBlob((blob) => {
+    cropper.getCroppedCanvas().toBlob(async (blob) => {
       const savedFile = new File([blob], currentFile.name, { type: currentFile.type });
       editModal.style.display = "none";
       if (cropper) cropper.destroy();
       cropper = null;
-      showFileUploaded(savedFile);
+      const uploadId = await saveFile(savedFile);
+      showFileUploaded(savedFile, uploadId);
     });
   });
 
-  function showFileUploaded(file) {
+  async function showFileUploaded(file, uploadId) {
+    window.__uploadStudio.currentUploadId = uploadId;
     const placeholder = document.getElementById("us-file-placeholder");
     placeholder.innerHTML = `
     <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
@@ -331,21 +333,40 @@ const btnText = `var(--color-button-text, #ffffff)`;
   }
 
 
-  function handleFileSelected(file) {
+  async function handleFileSelected(file) {
     const error = validate(file, config);
     if (error) {
       alert(error);
       return;
     }
 
+    // saving pdf file
     const ext = file.name.split(".").pop().toUpperCase();
     if (ext === "PDF") {
-      showFileUploaded(file);
+      const uploadId = await saveFile(file);
+      showFileUploaded(file, uploadId);
       return;
     }
 
     const objectUrl = URL.createObjectURL(file);
     openEditModal(file, objectUrl);
+  }
+
+  async function saveFile(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = async () => {
+        const base64 = reader.result;
+        const res = await fetch(`${appUrl}/api/pending-upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type })
+        });
+        const data = await res.json();
+        resolve(data.id);
+      };
+    });
   }
 
   function validate(file, config) {
@@ -364,5 +385,19 @@ const btnText = `var(--color-button-text, #ffffff)`;
     addToCartBtn.disabled = true;
     addToCartBtn.style.opacity = "0.4";
   }
+
+  document.addEventListener('submit', function(event) {
+  const form = event.target;
+  if (form.action && form.action.includes('/cart/add')) {
+    const uploadId = window.__uploadStudio.currentUploadId;
+    if (uploadId) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'properties[_upload_id]';
+      input.value = uploadId;
+      form.appendChild(input);
+    }
+  }
+}, true);
 
 })();
