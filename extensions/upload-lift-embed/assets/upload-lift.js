@@ -247,11 +247,13 @@ document.getElementById("us-cancel").addEventListener("click", () => {
     ${RotateIcon}
     <span style="font-size: 11px; letter-spacing: 0.05em;">ROTATE</span>
   </button>
-
+  
+<!--
   <button id="us-removebg-btn" style="background: #e6f2f0; color: #008060; border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;">
     ${RemoveBgIcon}
     <span style="font-size: 11px; letter-spacing: 0.05em;">REMOVE BG</span>
   </button>
+-->
 
 </div>
   </div>

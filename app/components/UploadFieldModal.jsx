@@ -6,7 +6,7 @@ import "@shopify/polaris/build/esm/styles.css";
 
 
 function CustomStepper({ currentStep }) {
-    const steps = ["Location", "Theme"];
+    const steps = ["Step 1", "Step 2"];
     return (
         <div className="flex items-center justify-center w-full max-w-[400px] mx-auto mb-10 mt-4">
             {steps.map((label, index) => {
@@ -20,7 +20,7 @@ function CustomStepper({ currentStep }) {
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${isCompleted ? "bg-[#008060] border-2 border-[#008060] text-white" : isActive ? "bg-white border-[2.5px] border-[#008060] text-[#008060]" : "bg-white border-2 border-[#dfe3e8] text-[#919eab]"}`}>
                                 {isCompleted ? "✓" : stepNum}
                             </div>
-                            <div className={`mt-2 text-xs ${isActive ? "text-[#212b36] font-bold" : "text-[#637381]"}`}>{label}</div>
+                         <div className={`mt-2 text-xs ${isActive ? "text-[#212b36] font-bold" : "text-[#637381]"}`}>{label}</div>
                         </div>
                         {!isLast && (
                             <div className={`h-[2px] w-16 mb-4 mx-2 ${isCompleted ? "bg-[#008060]" : "bg-[#dfe3e8]"}`} />
@@ -181,19 +181,59 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
 
             <div className="flex flex-col gap-2 px-3 py-3" >
 
+                {/* Accepted File Types */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Accepted File Types</label>
+                    <div className="flex gap-4 border border-gray-200 rounded-lg px-3 py-2">
+                        {["JPG", "PNG", "PDF"].map((type) => {
+                            const selected = formData.fileTypes.split(",").filter(Boolean);
+                            return (
+                                <label key={type} className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+                                    <input
+                                        type="checkbox"
+                                        checked={selected.includes(type)}
+                                        onChange={(e) => {
+                                            const updated = e.target.checked
+                                                ? [...selected, type]
+                                                : selected.filter(t => t !== type);
+                                            setFormData({ ...formData, fileTypes: updated.join(",") });
+                                        }}
+                                        className="accent-[#008060]"
+                                    />
+                                    {type}
+                                </label>
+                            );
+                        })}
+                    </div>
+                    <p className="text-xs text-gray-500">Select which file formats customers can upload.</p>
+                </div>
 
-                {/* Files Saving Location */}
-                <div className="flex flex-col gap-1 mt-4">
-                    <label className="text-sm font-medium text-gray-700">Files Saving Location</label>
-                    <select
-                        value={formData.storageLocation}
-                        onChange={(e) => setFormData({ ...formData, storageLocation: e.target.value })}
+                {/* Max No. of Files */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Max No. of Files</label>
+                    <input
+                        type="number"
+                        min={1}
+                        max={10}
+                        value={formData.maxNoOfFiles}
+                        onChange={(e) => setFormData({ ...formData, maxNoOfFiles: parseInt(e.target.value) || 1 })}
                         className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
-                    >
-                        <option value="APP_STORAGE">App Storage</option>
-                        {/*<option value="MERCHANT_DRIVE">Merchant Drive</option>*/}
-                    </select>
-                    <p className="text-xs text-gray-500">Choose between app storage or merchant drive.</p>
+                    />
+                    <p className="text-xs text-gray-500">Maximum number of files a customer can upload.</p>
+                </div>
+
+                {/* Max File Size */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Max File Size (MB)</label>
+                    <input
+                        type="number"
+                        min={1}
+                        max={50}
+                        value={formData.maxFileSize}
+                        onChange={(e) => setFormData({ ...formData, maxFileSize: parseInt(e.target.value) || 5 })}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    />
+                    <p className="text-xs text-gray-500">Maximum file size a customer can upload.</p>
                 </div>
 
                 {/* Buttons */}
