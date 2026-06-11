@@ -209,7 +209,7 @@ export default function OnboardingIndex() {
                   </div>
                 </div>
                 <div className="text-center">
-                  <Text as="h1" variant="headingXl">Welcome aboard! 🎉</Text>
+                  <Text as="h1" variant="headingXl">Welcome Aboard! 🎉</Text>
                   <div className="mt-2"><Text as="p" tone="subdued">Let's get your app up and running in just a few steps.</Text></div>
                 </div>
               </BlockStack>

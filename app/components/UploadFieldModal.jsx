@@ -6,9 +6,9 @@ import "@shopify/polaris/build/esm/styles.css";
 
 
 function CustomStepper({ currentStep }) {
-    const steps = ["Location", "Theme", "Settings", "Image"];
+    const steps = ["Location", "Theme"];
     return (
-        <div className="flex items-center justify-center w-full max-w-400px] mx-auto mb-10 mt-4">
+        <div className="flex items-center justify-center w-full max-w-[400px] mx-auto mb-10 mt-4">
             {steps.map((label, index) => {
                 const stepNum = index + 1;
                 const isCompleted = currentStep > stepNum;
@@ -48,7 +48,7 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
         <div>
             {/* Header */}
             <div className="flex flex-col items-center justify-center gap-1">
-                <h1 className="!text-xl !font-bold !text-gray-900">Upload Configuration 🗂️</h1>
+                <h1 className="!text-xl !font-bold !text-gray-900">New Upload Field</h1>
                 <p className="text-sm text-gray-500 mt-1">Set up how and where customers can upload files for their orders.</p>
             </div>
             <CustomStepper currentStep={currentStep} />
@@ -121,32 +121,30 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
                     <p className="text-xs text-gray-500">Choose product for which upload button will be available.</p>
                 </div>
 
-                {/* Condition */}
-                <div className="flex flex-col gap-1 mt-4">
-                    <label className="text-sm font-medium text-gray-700">Condition</label>
-                    <select
-                        value={formData.condition}
-                        onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
-                    >
-                        <option value="YES">Yes — uploading image is required</option>
-                        <option value="NO">No — uploading image is optional</option>
-                    </select>
-                    <p className="text-xs text-gray-500">When enabled, customers cannot proceed without submitting the file.</p>
+                {/* Upload Button Name */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Upload Button Name</label>
+                    <input
+                        type="text"
+                        placeholder="e.g Upload your file"
+                        value={formData.buttonName}
+                        onChange={(e) => { setFormData({ ...formData, buttonName: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060]"
+                    />
+                    <p className="text-xs text-gray-500">what will customer see written on the button</p>
                 </div>
 
-                {/* Files Saving Location */}
-                <div className="flex flex-col gap-1 mt-4">
-                    <label className="text-sm font-medium text-gray-700">Files Saving Location</label>
-                    <select
-                        value={formData.storageLocation}
-                        onChange={(e) => setFormData({ ...formData, storageLocation: e.target.value })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
-                    >
-                        <option value="APP_STORAGE">App Storage</option>
-                        {/*<option value="MERCHANT_DRIVE">Merchant Drive</option>*/}
-                    </select>
-                    <p className="text-xs text-gray-500">Choose between app storage or merchant drive.</p>
+                {/* Upload instructions */}
+                <div className="flex flex-col gap-1">
+                    <label className=" text-sm font-medium text-gray-700">Upload Instructions</label>
+                    <textarea
+                        type="text"
+                        placeholder="e.g Please upload high resolution image (min 300 DPI) in JPG or PNG format"
+                        value={formData.instructions}
+                        onChange={(e) => { setFormData({ ...formData, instructions: e.target.value }) }}
+                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060] h-20"
+                    />
+                    <p className="text-xs text-gray-500">These instuctions appear above the upload button on the product page to guide customers</p>
                 </div>
 
                 {/* Buttons */}
@@ -175,64 +173,27 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
         <div>
             {/* Header */}
             <div className="flex flex-col gap-2 justify-center items-center mt-2">
-                <h2 className="!font-bold !text-xl">Themes & Instructions🎨</h2>
-                <p className="!text-sm !text-gray-400">Choose a disply theme and add upload instructions for your customers</p>
+                <h2 className="!font-bold !text-xl">New Upload Field</h2>
+                <p className="!text-sm !text-gray-400">Set up how and where customers can upload files for their orders.</p>
             </div>
 
             <CustomStepper currentStep={currentStep} />
 
             <div className="flex flex-col gap-2 px-3 py-3" >
 
-                {/* Location of Upload Button */}
-                <div className="flex flex-col gap-1">
-                    <label className=" text-sm text-gray-700 ml-1">Location of Upload Button</label>
+
+                {/* Files Saving Location */}
+                <div className="flex flex-col gap-1 mt-4">
+                    <label className="text-sm font-medium text-gray-700">Files Saving Location</label>
                     <select
-                        value={formData.buttonLocation}
-                        onChange={(e) => { setFormData({ ...formData, buttonLocation: e.target.value }) }}
+                        value={formData.storageLocation}
+                        onChange={(e) => setFormData({ ...formData, storageLocation: e.target.value })}
                         className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
                     >
-                        <option value={"PRODUCT_PAGE"}>Product Page</option>
+                        <option value="APP_STORAGE">App Storage</option>
+                        {/*<option value="MERCHANT_DRIVE">Merchant Drive</option>*/}
                     </select>
-                    <p className="!text-xs !text-gray-400 !ml-1">Choose where you want to see your upload button</p>
-                </div>
-
-                {/* Upload Button Name */}
-                <div className="flex flex-col gap-1">
-                    <label className="text-sm text-gray-700 ml-1">Upload Button Name</label>
-                    <input
-                        type="text"
-                        placeholder="e.g Upload your file"
-                        value={formData.buttonName}
-                        onChange={(e) => { setFormData({ ...formData, buttonName: e.target.value }) }}
-                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060]"
-                    />
-                    <p className="!text-xs !text-gray-400 !ml-1">what will customer see written on the button</p>
-                </div>
-
-                {/* Display Theme */}
-                <div className="flex flex-col gap-1">
-                    <label className=" text-sm text-gray-700 ml-1">Display Theme</label>
-                    <select
-                        value={formData.displayTheme}
-                        onChange={(e) => { setFormData({ ...formData, displayTheme: e.target.value }) }}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
-                    >
-                        <option value={"DYNAMIC"}>Dynamic (Recommened)</option>
-                    </select>
-                    <p className="!text-xs !text-gray-400 !ml-1">Controls how upload widget looks on your page. Dynamic adapts to your theme</p>
-                </div>
-
-                {/* Upload instructions */}
-                <div className="flex flex-col gap-1">
-                    <label className=" text-sm text-gray-700 ml-1">Upload Instructions</label>
-                    <textarea
-                        type="text"
-                        placeholder="e.g Please upload high resolution image (min 300 DPI) in JPG or PNG format"
-                        value={formData.instructions}
-                        onChange={(e) => { setFormData({ ...formData, instructions: e.target.value }) }}
-                        className="border border-gray-200 rounded-lg px-3 py-2  outline-none focus:border-[#008060] h-20"
-                    />
-                    <p className="!text-xs !text-gray-400 !ml-1">These instuctions appear above the upload button on the product page to guide customers</p>
+                    <p className="text-xs text-gray-500">Choose between app storage or merchant drive.</p>
                 </div>
 
                 {/* Buttons */}
@@ -261,7 +222,7 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
     const [formData, setFormData] = useState({
         name: "",
         isGlobal: false,
-        linkedProductsIds: "",
+        linkedProductIds: "",
         condition: "NO",
         storageLocation: "APP_STORAGE",
         buttonLocation: "PRODUCT_PAGE",
@@ -311,7 +272,30 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
                 isEnabled: editingField.isEnabled ?? true,
             });
         } else {
-            // existing reset logic
+            setFormData({
+                name: "",
+                isGlobal: false,
+                linkedProductIds: "",
+                condition: "NO",
+                storageLocation: "APP_STORAGE",
+                buttonLocation: "PRODUCT_PAGE",
+                buttonName: "",
+                displayTheme: "DYNAMIC",
+                instructions: "",
+                minFileSize: null,
+                maxFileSize: 5,
+                fileTypes: "JPG,PNG,PDF",
+                maxNoOfFiles: 1,
+                filePreview: true,
+                showPreviouslyUsed: true,
+                fileSavesAs: "PNG",
+                minWidth: null,
+                minHeight: null,
+                imageCropping: "ALLOWED",
+                imageRotation: "ALLOWED",
+                aiBackgroundRemover: "",
+                isEnabled: true,
+            });
         }
         setCurrentStep(1);
     }, [isOpen]);
@@ -321,7 +305,9 @@ export default function UploadFieldModal({ isOpen, onClose, products, uploadFiel
 
     const handleFinish = () => {
         const fd = new FormData();
-        fd.append("intent", "create_upload_field");
+        const isEditing = editingField && Object.keys(editingField).length > 0;
+        fd.append("intent", isEditing ? "update_upload_field" : "create_upload_field");
+        if (isEditing) fd.append("id", editingField.id);
         fd.append("data", JSON.stringify({
             name: formData.name,
             isGlobal: formData.isGlobal,

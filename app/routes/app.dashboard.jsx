@@ -65,6 +65,16 @@ export const action = async ({ request }) => {
     });
     return { success: true };
   }
+
+  if (intent === "update_upload_field") {
+    const id = formData.get("id");
+    const data = JSON.parse(formData.get("data"));
+    await db.uploadField.update({
+      where: { id },
+      data,
+    });
+    return { success: true };
+  }
 };
 
 // ─── Product Table ────────────────────────────────────────────────────────────
@@ -265,7 +275,7 @@ export default function Dashboard() {
             <div className="flex flex-col gap-1">
               <p className="text-xs text-gray-500 mb-1">Dashboard</p>
               <h1 style={{ fontSize: "20px", fontWeight: "700" }} className="text-gray-900">Welcome back, {greeting} 👋</h1>
-              <p className="text-sm text-gray-500 mt-1">Here's what's happening with your Upload studio today</p>
+              <p className="text-sm text-gray-500 mt-1">Here's what's happening with your Upload Studio today</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <select
@@ -285,7 +295,7 @@ export default function Dashboard() {
               >
                 <RefreshIcon /> Refresh
               </button>
-              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium flex items-center gap-2 hover:bg-[#006e52]"
+              <button className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-bold flex items-center gap-2 hover:bg-[#006e52]"
                 onClick={() => { console.log("new field clicked"); setEditingField({}); }}
               >
                 + New Upload Field
@@ -342,7 +352,7 @@ export default function Dashboard() {
           </div>
 
           {/* Product List */}
-          <ProductTable uploadFields={uploadFields}   onEdit={(field) => setEditingField(field)} onToggleEnable={handleToggleEnable} />
+          <ProductTable uploadFields={uploadFields} onEdit={(field) => setEditingField(field)} onToggleEnable={handleToggleEnable} />
 
         </div>
       </div>

@@ -96,3 +96,12 @@ model Order {
 
   uploadField    UploadField @relation(fields: [uploadFieldId], references: [id])
 }
+
+model PendingUpload {
+  id        String   @id @default(uuid())
+  shop      String
+  productId String
+  fileUrl   String   // base64
+  fileType  String?
+  createdAt DateTime @default(now())
+}
