@@ -52,7 +52,7 @@ export const action = async ({ request, params }) => {
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const SearchIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 text-gray-400" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>;
-const DownloadIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="3" y2="15"/></svg>;
+const DownloadIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="3" y2="15" /></svg>;
 const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" /></svg>;
 const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6" /></svg>;
 const EyeIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>;
@@ -129,7 +129,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
             <button onClick={nextMonth} className="p-1 hover:bg-gray-100 rounded-md"><ChevronRight /></button>
           </div>
           <div className="grid grid-cols-7 gap-1 text-center text-xs text-gray-400 mb-1">
-            {["Su","Mo","Tu","We","Th","Fr","Sa"].map(d => <span key={d}>{d}</span>)}
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(d => <span key={d}>{d}</span>)}
           </div>
           <div className="grid grid-cols-7 gap-1">
             {Array.from({ length: firstDay }).map((_, i) => <span key={i} />)}
@@ -158,39 +158,6 @@ function CalendarPicker({ start, end, installDate, onChange }) {
   );
 }
 
-// ─── Eye Modal ────────────────────────────────────────────────────────────────
-function PreviewModal({ order, onClose }) {
-  if (!order) return null;
-  const isPdf = order.fileType?.includes("pdf");
-  const fileName = `order-${order.id}.${order.fileType?.split("/")[1] || "file"}`;
-
-  const handleDownload = () => {
-    const a = document.createElement("a");
-    a.href = order.fileUrl;
-    a.download = fileName;
-    a.click();
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center" onClick={onClose}>
-      <div className="bg-white rounded-xl p-6 max-w-lg w-[90%] shadow-xl" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <p className="font-semibold text-gray-900">{fileName}</p>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
-        </div>
-        {isPdf ? (
-          <div className="text-center py-8 text-gray-500 text-sm">PDF preview not available</div>
-        ) : (
-          <img src={order.fileUrl} alt="upload preview" className="w-full rounded-lg max-h-80 object-contain" />
-        )}
-        <button onClick={handleDownload} className="mt-4 w-full bg-[#008060] text-white rounded-lg py-2 text-sm font-semibold hover:bg-[#006e52] flex items-center justify-center gap-2">
-          <DownloadIcon /> Download
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // ─── Main ─────────────────────────────────────────────────────────────────────
 const PAGE_SIZE = 5;
 
@@ -203,7 +170,6 @@ export default function OrdersPage() {
   const [page, setPage] = useState(1);
   const [startDate, setStartDate] = useState(new Date(initStart));
   const [endDate, setEndDate] = useState(new Date(initEnd));
-  const [previewOrder, setPreviewOrder] = useState(null);
 
   const handleDateChange = (s, e) => {
     setStartDate(s);
@@ -230,6 +196,19 @@ export default function OrdersPage() {
     fd.append("id", order.id);
     fd.append("status", order.status);
     fetcher.submit(fd, { method: "post" });
+  };
+
+  const handleDownloadFiles = (order) => {
+    if (!order.fileUrl) return;
+    const urls = order.fileUrl.split(",");
+    const types = order.fileType ? order.fileType.split(",") : [];
+    urls.forEach((url, i) => {
+      const ext = types[i]?.trim().split("/")[1] || "file";
+      const a = document.createElement("a");
+      a.href = url.trim();
+      a.download = `order-${order.id}-file-${i + 1}.${ext}`;
+      a.click();
+    });
   };
 
   const handleCSV = () => {
@@ -293,7 +272,7 @@ export default function OrdersPage() {
               <span className="text-center">Upload</span>
               <span>Date</span>
               <span>Amount</span>
-              <span className="text-center">Preview</span>
+              <span className="text-center">Download</span>
               <span className="text-center">Status</span>
             </div>
 
@@ -323,11 +302,11 @@ export default function OrdersPage() {
                     <span className="text-sm text-gray-600">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                     <span className="text-sm text-gray-600">₹{order.amount?.toFixed(2) || "—"}</span>
                     <div className="flex items-center justify-center gap-2">
-                      <button onClick={() => setPreviewOrder(order)} className="text-gray-400 hover:text-[#008060] transition-colors">
-                        <EyeIcon />
+                      <button onClick={() => handleDownloadFiles(order)} className="text-gray-400 hover:text-[#008060] transition-colors cursor-pointer">
+                        <DownloadIcon />
                       </button>
-                      </div>
-                      <div className="flex justify-center items-center">
+                    </div>
+                    <div className="flex justify-center items-center">
                       <input type="checkbox" checked={order.status === "COMPLETED"}
                         onChange={() => handleStatusToggle(order)}
                         className="w-4 h-4 accent-[#008060] cursor-pointer"
@@ -361,7 +340,6 @@ export default function OrdersPage() {
           </div>
         </div>
       </div>
-      <PreviewModal order={previewOrder} onClose={() => setPreviewOrder(null)} />
     </AppProvider>
   );
 }

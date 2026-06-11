@@ -134,16 +134,19 @@
     </div>
   `;
   document.body.appendChild(modal);
-
+  if (config.maxNoOfFiles > 1) {
+    document.getElementById("us-file-input").setAttribute("multiple", "true");
+  }
   // Open modal
   document.getElementById("us-upload-btn").addEventListener("click", () => {
     modal.style.display = "flex";
   });
 
   // Close modal
-  document.getElementById("us-cancel").addEventListener("click", () => {
-    modal.style.display = "none";
-  });
+document.getElementById("us-cancel").addEventListener("click", () => {
+  modal.style.display = "none";
+  if (uploadedFiles.length === 0) return; // don't reset if files already uploaded
+});
 
   // Choose from device
   document.getElementById("us-choose-btn").addEventListener("click", () => {
@@ -152,10 +155,17 @@
 
   // File selected
   document.getElementById("us-file-input").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    const allowed = config.maxNoOfFiles - uploadedFiles.length;
+    if (allowed <= 0) {
+      alert(`Maximum ${config.maxNoOfFiles} files allowed.`);
+      return;
+    }
     modal.style.display = "none";
-    handleFileSelected(file);
+    for (const file of files.slice(0, allowed)) {
+      await handleFileSelected(file);
+    }
   });
 
   // Drag and drop
@@ -169,10 +179,17 @@
   });
   dropzone.addEventListener("drop", async (e) => {
     e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (!file) return;
+    const files = Array.from(e.dataTransfer.files);
+    if (!files.length) return;
+    const allowed = config.maxNoOfFiles - uploadedFiles.length;
+    if (allowed <= 0) {
+      alert(`Maximum ${config.maxNoOfFiles} files allowed.`);
+      return;
+    }
     modal.style.display = "none";
-    handleFileSelected(file);
+    for (const file of files.slice(0, allowed)) {
+      await handleFileSelected(file);
+    }
   });
 
 
@@ -243,6 +260,7 @@
 
   let cropper = null;
   let currentFile = null;
+  let uploadedFiles = [];
 
   function openEditModal(file, objectUrl) {
     currentFile = file;
@@ -300,36 +318,76 @@
     });
   });
 
-  async function showFileUploaded(file, uploadId) {
-    window.__uploadStudio.currentUploadId = uploadId;
-    const placeholder = document.getElementById("us-file-placeholder");
-    placeholder.innerHTML = `
-    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+function showFileUploaded(file, uploadId) {
+     uploadedFiles.push({ file, uploadId });
+  window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+
+  const placeholder = document.getElementById("us-file-placeholder");
+  placeholder.style.display = "block";
+  placeholder.innerHTML = uploadedFiles.map((f, i) => `
+    <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
       <div style="display: flex; align-items: center; gap: 8px;">
         <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
         <div>
-          <div style="font-size: 13px; font-weight: 600; color: #212b36;">${file.name}</div>
-          <div style="font-size: 11px; color: #637381;">${(file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #ffffff;">✓ Uploaded</span></div>
+          <div style="font-size: 13px; font-weight: 600; color: #212b36;">${f.file.name}</div>
+          <div style="font-size: 11px; color: #637381;">${(f.file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #008060;">✓ Uploaded</span></div>
         </div>
       </div>
-      <span id="us-remove-file" style="cursor: pointer; color: #aaa; font-size: 18px;">✕</span>
+      <span class="us-remove-file" data-index="${i}" style="cursor: pointer; color: #aaa; font-size: 18px;">✕</span>
     </div>
-  `;
+  `).join("");
 
-    // Remove file
-    document.getElementById("us-remove-file").addEventListener("click", () => {
+  // Remove file handlers
+  document.querySelectorAll(".us-remove-file").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const index = parseInt(btn.dataset.index);
+      uploadedFiles.splice(index, 1);
+      window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+      if (uploadedFiles.length === 0) {
+        placeholder.innerHTML = `📎 No file selected yet`;
+        placeholder.style.color = "#aaa";
+        if (config.condition === "YES") {
+          addToCartBtn.disabled = true;
+          addToCartBtn.style.opacity = "0.4";
+        }
+      } else {
+        // re-render all remaining files
+placeholder.innerHTML = uploadedFiles.map((f, i) => `
+  <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #212b36;">${f.file.name}</div>
+        <div style="font-size: 11px; color: #637381;">${(f.file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #008060;">✓ Uploaded</span></div>
+      </div>
+    </div>
+    <span class="us-remove-file" data-index="${i}" style="cursor: pointer; color: #aaa; font-size: 18px;">✕</span>
+  </div>
+`).join("");
+
+document.querySelectorAll(".us-remove-file").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const index = parseInt(btn.dataset.index);
+    uploadedFiles.splice(index, 1);
+    window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+    if (uploadedFiles.length === 0) {
       placeholder.innerHTML = `📎 No file selected yet`;
       placeholder.style.color = "#aaa";
       if (config.condition === "YES") {
         addToCartBtn.disabled = true;
         addToCartBtn.style.opacity = "0.4";
       }
-    });
-
-    if (config.condition === "YES") {
-      addToCartBtn.disabled = false;
-      addToCartBtn.style.opacity = "1";
     }
+  });
+});
+      }
+    });
+  });
+
+  if (config.condition === "YES") {
+    addToCartBtn.disabled = false;
+    addToCartBtn.style.opacity = "1";
+  }
   }
 
 
@@ -388,15 +446,15 @@
     addToCartBtn.style.opacity = "0.4";
   }
 
-  document.addEventListener('submit', function(event) {
+document.addEventListener('submit', function(event) {
   const form = event.target;
   if (form.action && form.action.includes('/cart/add')) {
-    const uploadId = window.__uploadStudio.currentUploadId;
-    if (uploadId) {
+    const uploadIds = window.__uploadStudio.currentUploadId;
+    if (uploadIds) {
       const input = document.createElement('input');
       input.type = 'hidden';
       input.name = 'properties[_upload_id]';
-      input.value = uploadId;
+      input.value = uploadIds; // comma-separated for multiple files
       form.appendChild(input);
     }
   }
