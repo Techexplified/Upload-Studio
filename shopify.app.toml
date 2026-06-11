@@ -9,7 +9,7 @@ embedded = true
 automatically_update_urls_on_dev = true
 
 [webhooks]
-api_version = "2026-07"
+api_version = "2026-04"
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/scopes_update"
@@ -19,9 +19,13 @@ api_version = "2026-07"
   uri = "/webhooks/app/uninstalled"
   topics = [ "app/uninstalled" ]
 
+[[webhooks.subscriptions]]
+uri = "/webhooks/orders/create"
+topics = [ "orders/create" ]
+
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products,write_metaobjects,write_metaobject_definitions,read_themes,write_themes"
+scopes = "write_products,write_metaobjects,write_metaobject_definitions,read_themes,write_themes,read_orders"
 
 [auth]
 redirect_urls = [ "https://example.com/api/auth" ]

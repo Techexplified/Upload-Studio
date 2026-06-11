@@ -101,6 +101,7 @@ model PendingUpload {
   id        String   @id @default(uuid())
   shop      String
   productId String
+  uploadFieldId String?
   fileUrl   String   // base64
   fileType  String?
   createdAt DateTime @default(now())

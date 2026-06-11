@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLoaderData, useRevalidator, useFetcher } from "react-router";
+import { useLoaderData, useRevalidator, useFetcher, useNavigate } from "react-router";
 import { authenticate } from "../shopify.server";
 import { requireOnboarded } from "../utils/auth.server";
 import { AppProvider } from "@shopify/polaris";
@@ -24,10 +24,18 @@ const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none
 export const loader = async ({ request }) => {
   const { session, admin } = await authenticate.admin(request);
   const shop = session.shop;
-
   await requireOnboarded(shop);
 
-  const [shopRes, uploadFields, productsRes] = await Promise.all([
+  const url = new URL(request.url);
+  const dateRange = parseInt(url.searchParams.get("dateRange") || "30");
+
+  const now = new Date();
+  const currentStart = new Date(now);
+  currentStart.setDate(now.getDate() - dateRange);
+  const previousStart = new Date(currentStart);
+  previousStart.setDate(currentStart.getDate() - dateRange);
+
+  const [shopRes, uploadFields, productsRes, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders] = await Promise.all([
     admin.graphql(`query { shop { name email myshopifyDomain contactEmail } }`),
     db.uploadField.findMany({
       where: { shop },
@@ -35,11 +43,16 @@ export const loader = async ({ request }) => {
       include: { _count: { select: { orders: true } } },
     }),
     admin.graphql(`query { products(first: 50) { nodes { id title } } }`),
+    db.order.count({ where: { shop, createdAt: { gte: currentStart } } }),
+    db.order.count({ where: { shop, createdAt: { gte: previousStart, lt: currentStart } } }),
+    db.order.count({ where: { shop, status: "PENDING", createdAt: { gte: currentStart } } }),
+    db.order.count({ where: { shop, status: "PENDING", createdAt: { gte: previousStart, lt: currentStart } } }),
   ]);
 
   const products = (await productsRes.json())?.data?.products?.nodes || [];
   const shopData = (await shopRes.json())?.data?.shop;
-  return { shopData, uploadFields, products };
+
+  return { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange };
 };
 
 export const action = async ({ request }) => {
@@ -81,6 +94,7 @@ export const action = async ({ request }) => {
 const PAGE_SIZE = 3;
 
 function ProductTable({ uploadFields, onEdit, onToggleEnable }) {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [showAll, setShowAll] = useState(false);
@@ -138,6 +152,7 @@ function ProductTable({ uploadFields, onEdit, onToggleEnable }) {
           return (
             <div
               key={field.id}
+              onClick={() => navigate(`/app/orders/${field.id}`)}
               className={`grid grid-cols-[48px_1fr_140px_110px_80px] px-4 py-3.5 items-center mx-4 rounded-lg mb-1.5 hover:bg-gray-100 cursor-pointer transition-colors ${field.isEnabled ? "bg-gray-50" : "bg-gray-100 opacity-50"} `}
             >
               <span className="text-sm text-gray-400">{sno}</span>
@@ -233,11 +248,23 @@ function ProductTable({ uploadFields, onEdit, onToggleEnable }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { shopData, uploadFields, products } = useLoaderData();
+  const { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange: initialDateRange } = useLoaderData();
   const { revalidate } = useRevalidator();
-  const [dateRange, setDateRange] = useState("30");
+  const [dateRange, setDateRange] = useState(String(initialDateRange));
   const fetcher = useFetcher();
   const [editingField, setEditingField] = useState(null);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("dateRange", dateRange);
+    window.history.replaceState({}, "", url);
+    revalidate();
+  }, [dateRange]);
+
+const uploadPct = previousUploads === 0 ? 0 : Math.round(((currentUploads - previousUploads) / previousUploads) * 100);
+const uploadBarWidth = previousUploads === 0 ? 0 : Math.min(Math.round((currentUploads / previousUploads) * 100), 100);
+const orderPct = previousActiveOrders === 0 ? 0 : Math.round(((currentActiveOrders - previousActiveOrders) / previousActiveOrders) * 100);
+const orderBarWidth = previousActiveOrders === 0 ? 0 : Math.min(Math.round((currentActiveOrders / previousActiveOrders) * 100), 100);
 
   const handleToggleEnable = (field) => {
     const fd = new FormData();
@@ -304,49 +331,69 @@ export default function Dashboard() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
             <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg"><TotalUploadIcon /></div>
-                <span className="text-[#008060] text-xs font-semibold">---</span>
+                <div className="bg-[#eefcf6] p-2 rounded-lg"><TotalUploadIcon /></div>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eefcf6] text-xs font-semibold text-[#008060]">
+                  {/* Conditionally render the Up or Down trend icon */}
+                  {uploadPct >= 0 ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                      <polyline points="16 7 22 7 22 13"></polyline>
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                      <polyline points="16 17 22 17 22 11"></polyline>
+                    </svg>
+                  )}
+                  <span >
+                    {uploadPct >= 0 ? "+" : "-"}{uploadPct}%
+                  </span>
+                </span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">--</p>
+              <p className="!text-3xl font-bold text-gray-900">{currentUploads}</p>
               <p className="text-sm text-gray-500 mt-1">Total Uploads</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                  <div className="bg-[#008060] h-1.5 rounded-full w-[60%]"></div>
+                  <div className="bg-[#008060] h-1.5 rounded-full" style={{ width: `${uploadBarWidth}%` }}></div>
                 </div>
                 <p className="text-xs text-gray-400 whitespace-nowrap w-24">vs {dateRangeLabel[dateRange]}</p>
               </div>
             </div>
 
+            {/* Active Order Card */}
             <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg"><ActiveOrderIcon /></div>
-                <span className="text-[#008060] text-xs font-semibold">---</span>
+                <div className="bg-indigo-50 p-2 rounded-lg"><ActiveOrderIcon /></div>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-xs font-semibold text-indigo-600">
+                  {/* Render the appropriate SVG based on the value */}
+                  {orderPct >= 0 ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                      <polyline points="16 7 22 7 22 13"></polyline>
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                      <polyline points="16 17 22 17 22 11"></polyline>
+                    </svg>
+                  )}
+
+                  {/* Render the percentage text */}
+                  <span>
+                    {orderPct >= 0 ? "+" : "-"}{orderPct}%
+                  </span>
+                </span>
               </div>
-              <p className="text-2xl font-bold text-gray-900">--</p>
+              <p className="!text-3xl font-bold text-gray-900">{currentActiveOrders}</p>
               <p className="text-sm text-gray-500 mt-1">Active Orders</p>
               <div className="mt-3 flex items-center gap-3">
                 <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                  <div className="bg-indigo-500 h-1.5 rounded-full w-[60%]"></div>
+                  <div className="bg-indigo-500 h-1.5 rounded-full" style={{ width: `${orderBarWidth}%` }}></div>
                 </div>
                 <p className="text-xs text-gray-400 whitespace-nowrap w-24">vs {dateRangeLabel[dateRange]}</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div className="bg-[#e6f2f0] p-2 rounded-lg"><StorageUsedIcon /></div>
-                <span className="text-[#008060] text-xs font-semibold">---</span>
-              </div>
-              <p className="text-2xl font-bold text-gray-900">--</p>
-              <p className="text-sm text-gray-500 mt-1">Storage Used</p>
-              <div className="mt-3 flex items-center gap-3">
-                <div className="flex-1 bg-gray-100 rounded-full h-1.5">
-                  <div className="bg-[#0ea5e9] h-1.5 rounded-full w-[60%]"></div>
-                </div>
-                <p className="text-xs text-gray-400 whitespace-nowrap w-24">vs ---</p>
               </div>
             </div>
           </div>

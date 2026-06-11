@@ -51,8 +51,10 @@ export const loader = async ({ request }) => {
     const blocks = parsed?.current?.blocks || {};
 
     // Loop over all blocks, find ours by app handle, check it's not disabled
+  console.log("blocks:", JSON.stringify(blocks));
+
     const isEmbedded = Object.values(blocks).some(
-      (block) => block?.type?.includes("second-app") && block?.disabled !== true
+      (block) => block?.type?.includes("upload-studio") && block?.disabled !== true
     );
 
     return { isEmbedded };

@@ -358,6 +358,7 @@
       reader.readAsDataURL(file);
       reader.onload = async () => {
         const base64 = reader.result;
+        // ⬇️ SWAP THIS BLOCK for AWS/NeoDB/Cloudinary etc.
         const res = await fetch(`${appUrl}/api/pending-upload`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -365,6 +366,7 @@
         });
         const data = await res.json();
         resolve(data.id);
+        // ⬆️ SWAP ENDS HERE
       };
     });
   }

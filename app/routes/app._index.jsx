@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLoaderData, useSubmit, useActionData, useFetcher, redirect } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
+import { registerWebhooks } from "../shopify.server";
 
 import enTranslations from "@shopify/polaris/locales/en.json";
 import esTranslations from "@shopify/polaris/locales/es.json";
@@ -21,6 +22,7 @@ const LayoutIcon = () => <svg viewBox="0 0 24 24" className="w-5 h-5 text-[#0085
 // ─── Loader ───────────────────────────────────────────────────────────────────
 export const loader = async ({ request }) => {
   const { session, admin } = await authenticate.admin(request);
+  await registerWebhooks({ session });
   const shop = session.shop;
 
   const settings = await db.merchantSettings.findUnique({ where: { shop } });
