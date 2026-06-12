@@ -60,7 +60,7 @@ export const action = async ({ request }) => {
     await db.merchantSettings.upsert({
       where: { shop },
       update: { isOnboarded: true },
-      create: { shop, isOnboarded: true },
+      create: { shop, isOnboarded: true , language },
     });
     return redirect("/app/dashboard");
   }
@@ -150,6 +150,7 @@ function Step3Launch({ shop, onPrev, language, setLanguage }) {
   const handleFinish = () => {
     const fd = new FormData();
     fd.append("intent", "finish_setup");
+    fd.append("language", language);
     submit(fd, { method: "post" });
   };
 
