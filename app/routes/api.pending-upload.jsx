@@ -20,6 +20,7 @@ export const action = async ({ request }) => {
   const productId = formData.get("productId");
   const fileUrl = formData.get("fileUrl");
   const fileType = formData.get("fileType");
+  const uploadFieldId = formData.get("uploadFieldId");
 
   console.log({ shop, productId, fileUrl: fileUrl?.slice(0, 50), fileType });
 
@@ -31,7 +32,7 @@ export const action = async ({ request }) => {
   }
 
   const pending = await db.pendingUpload.create({
-    data: { shop, productId, fileUrl, fileType },
+    data: { shop, productId, fileUrl, fileType, uploadFieldId },
   });
 
   return new Response(JSON.stringify({ id: pending.id }), {

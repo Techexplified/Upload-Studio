@@ -38,8 +38,8 @@ export const action = async ({ request }) => {
         customerName: `${payload.billing_address?.first_name || ""} ${payload.billing_address?.last_name || ""}`.trim(),
         customerEmail: payload.email || "",
         amount: parseFloat(payload.total_price || "0"),
-        fileUrl: validRecords.map(r => r.fileUrl).join(","),
-        fileType: validRecords.map(r => r.fileType).join(","),
+        fileUrl: validRecords.map(r => r.fileUrl).join("|"),
+        fileType: validRecords.map(r => r.fileType).join("|"),
         status: "PENDING",
       },
     });

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import "@shopify/polaris/build/esm/styles.css";
+import { processShopifyOrders } from "../utils/processOrders.server";
 
 export const loader = async ({ request, params }) => {
   const { session } = await authenticate.admin(request);
@@ -34,7 +35,7 @@ export const loader = async ({ request, params }) => {
 };
 
 export const action = async ({ request, params }) => {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
   const shop = session.shop;
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -46,6 +47,11 @@ export const action = async ({ request, params }) => {
       where: { id },
       data: { status: currentStatus === "PENDING" ? "COMPLETED" : "PENDING" },
     });
+    return { success: true };
+  }
+
+  if (intent === "sync_orders") {
+    await processShopifyOrders(admin, shop);
     return { success: true };
   }
 };
@@ -65,10 +71,25 @@ function getAvatarColor(name) {
 }
 
 function FileTypeBadge({ fileType }) {
-  const ext = fileType?.split("/")[1]?.toUpperCase() || "FILE";
-  const colorMap = { JPEG: "bg-blue-50 text-blue-600", JPG: "bg-blue-50 text-blue-600", PNG: "bg-green-50 text-green-600", PDF: "bg-red-50 text-red-600" };
-  const color = colorMap[ext] || "bg-gray-50 text-gray-600";
-  return <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${color}`}>{ext}</span>;
+  const ORDER = ["PNG", "JPG", "PDF"];
+  const exts = fileType?.split("|").map(t => {
+    const e = t.trim().split("/")[1]?.toUpperCase() || "FILE";
+    return e === "JPEG" ? "JPG" : e;
+  }) || ["FILE"];
+  const unique = [...new Set(exts)];
+  unique.sort((a, b) => {
+    const ai = ORDER.indexOf(a), bi = ORDER.indexOf(b);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+  const colorMap = { JPG: "bg-blue-50 text-blue-600", PNG: "bg-green-50 text-green-600", PDF: "bg-red-50 text-red-600" };
+
+  return (
+    <div className="flex flex-wrap gap-1 justify-center" style={{ maxWidth: "90px" }}>
+      {unique.map(ext => (
+        <span key={ext} className={`text-xs font-semibold px-2 py-0.5 rounded-md ${colorMap[ext] || "bg-gray-50 text-gray-600"}`}>{ext}</span>
+      ))}
+    </div>
+  );
 }
 
 // ─── Calendar Picker ──────────────────────────────────────────────────────────
@@ -200,15 +221,25 @@ export default function OrdersPage() {
   };
 
   const handleDownloadFiles = (order) => {
-    if (!order.fileUrl) return;
-    const urls = order.fileUrl.split(",");
-    const types = order.fileType ? order.fileType.split(",") : [];
+    const urls = order.fileUrl.split("|");
+    const types = order.fileType ? order.fileType.split("|") : [];
     urls.forEach((url, i) => {
-      const ext = types[i]?.trim().split("/")[1] || "file";
+      const trimmedUrl = url.trim();
+      const dataUri = trimmedUrl.includes(",") ? trimmedUrl.split(",")[1] : trimmedUrl;
+      const mime = types[i]?.trim() || "application/octet-stream";
+      const ext = mime.split("/")[1] || "file";
+
+      const byteChars = atob(dataUri);
+      const byteArray = new Uint8Array(byteChars.length);
+      for (let j = 0; j < byteChars.length; j++) byteArray[j] = byteChars.charCodeAt(j);
+      const blob = new Blob([byteArray], { type: mime });
+
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url.trim();
+      a.href = blobUrl;
       a.download = `order-${order.id}-file-${i + 1}.${ext}`;
       a.click();
+      URL.revokeObjectURL(blobUrl);
     });
   };
 
@@ -261,16 +292,29 @@ export default function OrdersPage() {
                   className="text-sm bg-transparent outline-none text-gray-700 w-52"
                 />
               </div>
-              <button onClick={handleCSV} className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                <DownloadIcon /> Download
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const fd = new FormData();
+                    fd.append("intent", "sync_orders");
+                    fetcher.submit(fd, { method: "post" });
+                  }}
+                  className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                  title="Sync missing orders from Shopify"
+                >
+                  {fetcher.state === "submitting" ? "Syncing..." : "↻ Sync Orders"}
+                </button>
+                <button onClick={handleCSV} className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                  <DownloadIcon /> CSV Download
+                </button>
+              </div>
             </div>
 
             {/* Column Headers */}
-            <div className="grid grid-cols-[60px_1fr_100px_70px_70px_80px_70px] px-5 py-2 text-xs text-gray-700 font-medium border-b border-gray-100">
+            <div className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px] px-5 py-2 text-s text-gray-700 font-medium border-b border-gray-100">
               <span>ID</span>
               <span>Customer</span>
-              <span className="text-center">Upload</span>
+              <span className="text-center">Upload Type</span>
               <span>Date</span>
               <span>Amount</span>
               <span className="text-center">Download</span>
@@ -286,7 +330,7 @@ export default function OrdersPage() {
                 const initial = order.customerName?.charAt(0)?.toUpperCase() || "?";
                 const avatarColor = getAvatarColor(order.customerName);
                 return (
-                  <div key={order.id} className="grid grid-cols-[60px_1fr_100px_70px_70px_80px_70px] px-5 py-3.5 items-center border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <div key={order.id} className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px] px-5 py-3.5 items-center border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     <span className="text-sm text-gray-500">#{sno}</span>
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-full ${avatarColor} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>

@@ -21,7 +21,7 @@
   const RemoveBgIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#008559" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>`;
   const FolderIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>`;
   const EditPhotoIcon = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" x2="22" y1="5" y2="5"/><line x1="19" x2="19" y1="2" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`;
-
+  const photoicon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#008060" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
 
   // Find Add to Cart button
   const addToCartBtn = document.querySelector('[name="add"]');
@@ -343,7 +343,7 @@
     placeholder.innerHTML = uploadedFiles.map((f, i) => `
     <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
       <div style="display: flex; align-items: center; gap: 8px;">
-        <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
+        <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">${photoicon}</div>
         <div>
           <div style="font-size: 13px; font-weight: 600; color: #212b36;">${f.file.name}</div>
           <div style="font-size: 11px; color: #637381;">${(f.file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #008060;">✓ Uploaded</span></div>
@@ -371,7 +371,7 @@
           placeholder.innerHTML = uploadedFiles.map((f, i) => `
   <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
     <div style="display: flex; align-items: center; gap: 8px;">
-      <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
+      <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">${photoicon}</div>
       <div>
         <div style="font-size: 13px; font-weight: 600; color: #212b36;">${f.file.name}</div>
         <div style="font-size: 11px; color: #637381;">${(f.file.size / 1024 / 1024).toFixed(2)} MB • <span style="color: #008060;">✓ Uploaded</span></div>
@@ -436,7 +436,7 @@
         const res = await fetch(`${appUrl}/api/pending-upload`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type })
+          body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type, uploadFieldId: config.id })
         });
         const data = await res.json();
         resolve(data.id);
