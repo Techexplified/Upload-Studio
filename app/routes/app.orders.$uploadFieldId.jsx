@@ -5,8 +5,13 @@ import { useLoaderData, useNavigate, useFetcher } from "react-router";
 import { useState } from "react";
 import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
+import esTranslations from "@shopify/polaris/locales/es.json";
+import frTranslations from "@shopify/polaris/locales/fr.json";
+import deTranslations from "@shopify/polaris/locales/de.json";
 import "@shopify/polaris/build/esm/styles.css";
 import { processShopifyOrders } from "../utils/processOrders.server";
+
+const TRANSLATIONS = { en: enTranslations, es: esTranslations, fr: frTranslations, de: deTranslations };
 
 export const loader = async ({ request, params }) => {
   const { session } = await authenticate.admin(request);
@@ -31,7 +36,7 @@ export const loader = async ({ request, params }) => {
     db.merchantSettings.findUnique({ where: { shop } }),
   ]);
 
-  return { uploadField, orders, installDate: merchantSettings?.createdAt, start: start.toISOString(), end: end.toISOString() };
+  return { uploadField, orders, installDate: merchantSettings?.createdAt, start: start.toISOString(), end: end.toISOString(), language: merchantSettings?.language || "en" };
 };
 
 export const action = async ({ request, params }) => {
@@ -184,7 +189,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
 const PAGE_SIZE = 5;
 
 export default function OrdersPage() {
-  const { uploadField, orders, installDate, start: initStart, end: initEnd } = useLoaderData();
+  const { uploadField, orders, installDate, start: initStart, end: initEnd, language } = useLoaderData();
   const navigate = useNavigate();
   const fetcher = useFetcher();
 
@@ -264,7 +269,7 @@ export default function OrdersPage() {
   };
 
   return (
-    <AppProvider i18n={enTranslations}>
+    <AppProvider i18n={TRANSLATIONS[language]}>
       <div className="min-h-screen bg-[#f1f2f4]">
         <div className="max-w-5xl mx-auto px-4 py-8">
 

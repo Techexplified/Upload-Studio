@@ -4,6 +4,9 @@ import { authenticate } from "../shopify.server";
 import { requireOnboarded } from "../utils/auth.server";
 import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
+import esTranslations from "@shopify/polaris/locales/es.json";
+import frTranslations from "@shopify/polaris/locales/fr.json";
+import deTranslations from "@shopify/polaris/locales/de.json";
 import "@shopify/polaris/build/esm/styles.css";
 import db from "../db.server";
 import UploadFieldModal from "../components/UploadFieldModal.jsx";
@@ -20,6 +23,8 @@ const SearchIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none s
 const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" /></svg>;
 const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6" /></svg>;
 
+const TRANSLATIONS = { en: enTranslations, es: esTranslations, fr: frTranslations, de: deTranslations };
+
 // ─── Loader ───────────────────────────────────────────────────────────────────
 export const loader = async ({ request }) => {
   const { session, admin } = await authenticate.admin(request);
@@ -35,7 +40,7 @@ export const loader = async ({ request }) => {
   const previousStart = new Date(currentStart);
   previousStart.setDate(currentStart.getDate() - dateRange);
 
-  const [shopRes, uploadFields, productsRes, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders] = await Promise.all([
+  const [shopRes, uploadFields, productsRes, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, merchantSettings] = await Promise.all([
     admin.graphql(`query { shop { name email myshopifyDomain contactEmail } }`),
     db.uploadField.findMany({
       where: { shop },
@@ -47,12 +52,13 @@ export const loader = async ({ request }) => {
     db.order.count({ where: { shop, createdAt: { gte: previousStart, lt: currentStart } } }),
     db.order.count({ where: { shop, status: "PENDING", createdAt: { gte: currentStart } } }),
     db.order.count({ where: { shop, status: "PENDING", createdAt: { gte: previousStart, lt: currentStart } } }),
+    db.merchantSettings.findUnique({ where: { shop } }),
   ]);
 
   const products = (await productsRes.json())?.data?.products?.nodes || [];
   const shopData = (await shopRes.json())?.data?.shop;
 
-  return { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange };
+  return { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange, language: merchantSettings?.language || "en" };
 };
 
 export const action = async ({ request }) => {
@@ -248,7 +254,7 @@ function ProductTable({ uploadFields, onEdit, onToggleEnable }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function Dashboard() {
-  const { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange: initialDateRange } = useLoaderData();
+  const { shopData, uploadFields, products, currentUploads, previousUploads, currentActiveOrders, previousActiveOrders, dateRange: initialDateRange, language } = useLoaderData();
   const { revalidate } = useRevalidator();
   const [dateRange, setDateRange] = useState(String(initialDateRange));
   const fetcher = useFetcher();
@@ -293,7 +299,7 @@ const orderBarWidth = previousActiveOrders === 0 ? 0 : Math.min(Math.round((curr
   }, []);
 
   return (
-    <AppProvider i18n={enTranslations}>
+    <AppProvider i18n={TRANSLATIONS[language]}>
       <div className="min-h-screen bg-[#f1f2f4]">
         <div className="max-w-7xl mx-auto px-2 py-8">
 

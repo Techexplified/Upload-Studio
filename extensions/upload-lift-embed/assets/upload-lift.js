@@ -27,6 +27,13 @@
   const addToCartBtn = document.querySelector('[name="add"]');
   if (!addToCartBtn) return;
 
+
+ function toggleBuyNowVisibility() {
+  document.querySelectorAll('.shopify-payment-button').forEach(el => {
+    el.style.display = uploadedFiles.length > 0 ? 'none' : '';
+  });
+}
+
   // Create widget container
   const widget = document.createElement("div");
   widget.id = "upload-studio-widget";
@@ -337,6 +344,7 @@
   function showFileUploaded(file, uploadId) {
     uploadedFiles.push({ file, uploadId });
     window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+    toggleBuyNowVisibility();
 
     const placeholder = document.getElementById("us-file-placeholder");
     placeholder.style.display = "block";
@@ -359,6 +367,7 @@
         const index = parseInt(btn.dataset.index);
         uploadedFiles.splice(index, 1);
         window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+        toggleBuyNowVisibility();
         if (uploadedFiles.length === 0) {
           placeholder.innerHTML = `📎 No file selected yet`;
           placeholder.style.color = "#aaa";
