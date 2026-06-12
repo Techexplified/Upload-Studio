@@ -2,7 +2,8 @@
   const { shop, productId, appUrl, buttonColor, buttonTextColor } = window.__uploadStudio || {};
   if (!shop || !productId || !appUrl) return;
 
-  const res = await fetch(`${appUrl}/api/upload-fields?shop=${shop}&productId=${productId}`);
+  const base = appUrl.replace(/\/$/, "");
+  const res = await fetch(`${base}/api/upload-fields?shop=${shop}&productId=${productId}`);
   const data = await res.json();
 
   if (!data.found) return;
@@ -442,7 +443,7 @@
       reader.onload = async () => {
         const base64 = reader.result;
         // ⬇️ SWAP THIS BLOCK for AWS/NeoDB/Cloudinary etc.
-        const res = await fetch(`${appUrl}/api/pending-upload`, {
+        const res = await fetch(`${base}/api/pending-upload`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type, uploadFieldId: config.id })
