@@ -16,21 +16,29 @@ export const loader = async ({ request }) => {
   const productId = url.searchParams.get("productId");
 
   if (!shop || !productId) {
-    return Response.json({ error: "Missing params" }, { status: 400, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: "Missing params" }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   const gid = `gid://shopify/Product/${productId}`;
 
+  const uploadField = await db.uploadField.findFirst({
+    where: {
+      shop,
+      isEnabled: true,
+      linkedProductIds: { contains: gid },
+    },
+  });
 
-const uploadField = await db.uploadField.findFirst({
-  where: {
-    shop,
-    isEnabled: true,
-    linkedProductIds: { contains: gid },
-  },
-});
+  if (!uploadField) {
+    return new Response(JSON.stringify({ found: false }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
-if (!uploadField) return Response.json({ found: false }, { headers: corsHeaders });
-
-return Response.json({ found: true, config: uploadField }, { headers: corsHeaders });
-}
+  return new Response(JSON.stringify({ found: true, config: uploadField }), {
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+};
