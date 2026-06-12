@@ -191,7 +191,8 @@ const PAGE_SIZE = 5;
 export default function OrdersPage() {
   const { uploadField, orders, installDate, start: initStart, end: initEnd, language } = useLoaderData();
   const navigate = useNavigate();
-  const fetcher = useFetcher();
+  const statusFetcher = useFetcher();
+const syncFetcher = useFetcher();
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -222,7 +223,7 @@ export default function OrdersPage() {
     fd.append("intent", "toggle_status");
     fd.append("id", order.id);
     fd.append("status", order.status);
-    fetcher.submit(fd, { method: "post" });
+    statusFetcher.submit(fd, { method: "post" });
   };
 
   const handleDownloadFiles = (order) => {
@@ -302,12 +303,12 @@ export default function OrdersPage() {
                   onClick={() => {
                     const fd = new FormData();
                     fd.append("intent", "sync_orders");
-                    fetcher.submit(fd, { method: "post" });
+                    syncFetcher.submit(fd, { method: "post" });
                   }}
                   className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
                   title="Sync missing orders from Shopify"
                 >
-                  {fetcher.state === "submitting" ? "Syncing..." : "↻ Sync Orders"}
+                  {syncFetcher.state === "submitting" ? "Syncing..." : "↻ Sync Orders"}
                 </button>
                 <button onClick={handleCSV} className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
                   <DownloadIcon /> CSV Download
