@@ -74,6 +74,7 @@ function FileTypeBadge({ fileType }) {
 // ─── Calendar Picker ──────────────────────────────────────────────────────────
 function CalendarPicker({ start, end, installDate, onChange }) {
   const today = new Date();
+  today.setHours(23, 59, 59, 999);
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [selecting, setSelecting] = useState(null);
@@ -142,7 +143,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
               return (
                 <button key={day} onClick={() => handleDayClick(day)} disabled={disabled}
                   className={`w-7 h-7 rounded-md text-xs font-medium
-                    ${disabled ? "text-gray-200 cursor-not-allowed" : "hover:bg-gray-100 cursor-pointer"}
+                    ${disabled ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100 cursor-pointer"}
                     ${isStart || isEnd ? "bg-[#008060] text-white hover:bg-[#006e52]" : ""}
                     ${inRange && !isStart && !isEnd ? "bg-[#e6f2f0] text-[#008060]" : ""}
                   `}

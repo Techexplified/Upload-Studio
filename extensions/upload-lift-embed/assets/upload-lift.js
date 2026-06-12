@@ -143,10 +143,10 @@
   });
 
   // Close modal
-document.getElementById("us-cancel").addEventListener("click", () => {
-  modal.style.display = "none";
-  if (uploadedFiles.length === 0) return; // don't reset if files already uploaded
-});
+  document.getElementById("us-cancel").addEventListener("click", () => {
+    modal.style.display = "none";
+    if (uploadedFiles.length === 0) return; // don't reset if files already uploaded
+  });
 
   // Choose from device
   document.getElementById("us-choose-btn").addEventListener("click", () => {
@@ -310,23 +310,37 @@ document.getElementById("us-cancel").addEventListener("click", () => {
   // Save
   document.getElementById("us-save-btn").addEventListener("click", () => {
     if (!cropper) return;
+    const saveBtn = document.getElementById("us-save-btn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Uploading...";
+
     cropper.getCroppedCanvas().toBlob(async (blob) => {
       const savedFile = new File([blob], currentFile.name, { type: currentFile.type });
       editModal.style.display = "none";
       if (cropper) cropper.destroy();
       cropper = null;
+      const placeholder = document.getElementById("us-file-placeholder");
+      placeholder.style.display = "block";
+      placeholder.innerHTML = `
+  <div style="display: flex; align-items: center; gap: 10px; color: #637381; font-size: 13px; padding: 4px 0;">
+    <img src="https://cdn.jsdelivr.net/npm/line-md@1/svg/uploading-loop.svg" width="24" height="24" />
+    <span>Uploading your file...</span>
+  </div>
+`;
       const uploadId = await saveFile(savedFile);
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save";
       showFileUploaded(savedFile, uploadId);
     });
   });
 
-function showFileUploaded(file, uploadId) {
-     uploadedFiles.push({ file, uploadId });
-  window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+  function showFileUploaded(file, uploadId) {
+    uploadedFiles.push({ file, uploadId });
+    window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
 
-  const placeholder = document.getElementById("us-file-placeholder");
-  placeholder.style.display = "block";
-  placeholder.innerHTML = uploadedFiles.map((f, i) => `
+    const placeholder = document.getElementById("us-file-placeholder");
+    placeholder.style.display = "block";
+    placeholder.innerHTML = uploadedFiles.map((f, i) => `
     <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
       <div style="display: flex; align-items: center; gap: 8px;">
         <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
@@ -339,22 +353,22 @@ function showFileUploaded(file, uploadId) {
     </div>
   `).join("");
 
-  // Remove file handlers
-  document.querySelectorAll(".us-remove-file").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const index = parseInt(btn.dataset.index);
-      uploadedFiles.splice(index, 1);
-      window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
-      if (uploadedFiles.length === 0) {
-        placeholder.innerHTML = `📎 No file selected yet`;
-        placeholder.style.color = "#aaa";
-        if (config.condition === "YES") {
-          addToCartBtn.disabled = true;
-          addToCartBtn.style.opacity = "0.4";
-        }
-      } else {
-        // re-render all remaining files
-placeholder.innerHTML = uploadedFiles.map((f, i) => `
+    // Remove file handlers
+    document.querySelectorAll(".us-remove-file").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const index = parseInt(btn.dataset.index);
+        uploadedFiles.splice(index, 1);
+        window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+        if (uploadedFiles.length === 0) {
+          placeholder.innerHTML = `📎 No file selected yet`;
+          placeholder.style.color = "#aaa";
+          if (config.condition === "YES") {
+            addToCartBtn.disabled = true;
+            addToCartBtn.style.opacity = "0.4";
+          }
+        } else {
+          // re-render all remaining files
+          placeholder.innerHTML = uploadedFiles.map((f, i) => `
   <div id="us-file-card-${i}" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px;">
     <div style="display: flex; align-items: center; gap: 8px;">
       <div style="background: #e6f2f0; padding: 6px; border-radius: 6px; font-size: 16px;">🖼️</div>
@@ -367,29 +381,29 @@ placeholder.innerHTML = uploadedFiles.map((f, i) => `
   </div>
 `).join("");
 
-document.querySelectorAll(".us-remove-file").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const index = parseInt(btn.dataset.index);
-    uploadedFiles.splice(index, 1);
-    window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
-    if (uploadedFiles.length === 0) {
-      placeholder.innerHTML = `📎 No file selected yet`;
-      placeholder.style.color = "#aaa";
-      if (config.condition === "YES") {
-        addToCartBtn.disabled = true;
-        addToCartBtn.style.opacity = "0.4";
-      }
-    }
-  });
-});
-      }
+          document.querySelectorAll(".us-remove-file").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const index = parseInt(btn.dataset.index);
+              uploadedFiles.splice(index, 1);
+              window.__uploadStudio.currentUploadId = uploadedFiles.map(f => f.uploadId).join(",");
+              if (uploadedFiles.length === 0) {
+                placeholder.innerHTML = `📎 No file selected yet`;
+                placeholder.style.color = "#aaa";
+                if (config.condition === "YES") {
+                  addToCartBtn.disabled = true;
+                  addToCartBtn.style.opacity = "0.4";
+                }
+              }
+            });
+          });
+        }
+      });
     });
-  });
 
-  if (config.condition === "YES") {
-    addToCartBtn.disabled = false;
-    addToCartBtn.style.opacity = "1";
-  }
+    if (config.condition === "YES") {
+      addToCartBtn.disabled = false;
+      addToCartBtn.style.opacity = "1";
+    }
   }
 
 
@@ -448,18 +462,18 @@ document.querySelectorAll(".us-remove-file").forEach(btn => {
     addToCartBtn.style.opacity = "0.4";
   }
 
-document.addEventListener('submit', function(event) {
-  const form = event.target;
-  if (form.action && form.action.includes('/cart/add')) {
-    const uploadIds = window.__uploadStudio.currentUploadId;
-    if (uploadIds) {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'properties[_upload_id]';
-      input.value = uploadIds; // comma-separated for multiple files
-      form.appendChild(input);
+  document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (form.action && form.action.includes('/cart/add')) {
+      const uploadIds = window.__uploadStudio.currentUploadId;
+      if (uploadIds) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'properties[_upload_id]';
+        input.value = uploadIds; // comma-separated for multiple files
+        form.appendChild(input);
+      }
     }
-  }
-}, true);
+  }, true);
 
 })();
