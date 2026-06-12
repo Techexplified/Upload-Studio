@@ -462,6 +462,9 @@
     if (file.size / (1024 * 1024) > config.maxFileSize) {
       return `Max file size is ${config.maxFileSize}MB`
     }
+    if (config.minFileSize && file.size / (1024 * 1024) < config.minFileSize) {
+      return `Minimum file size is ${config.minFileSize}MB`
+    }
     return null;
   }
 

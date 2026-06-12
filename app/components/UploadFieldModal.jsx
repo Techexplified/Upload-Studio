@@ -20,7 +20,7 @@ function CustomStepper({ currentStep }) {
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${isCompleted ? "bg-[#008060] border-2 border-[#008060] text-white" : isActive ? "bg-white border-[2.5px] border-[#008060] text-[#008060]" : "bg-white border-2 border-[#dfe3e8] text-[#919eab]"}`}>
                                 {isCompleted ? "✓" : stepNum}
                             </div>
-                         <div className={`mt-2 text-xs ${isActive ? "text-[#212b36] font-bold" : "text-[#637381]"}`}>{label}</div>
+                            <div className={`mt-2 text-xs ${isActive ? "text-[#212b36] font-bold" : "text-[#637381]"}`}>{label}</div>
                         </div>
                         {!isLast && (
                             <div className={`h-[2px] w-16 mb-4 mx-2 ${isCompleted ? "bg-[#008060]" : "bg-[#dfe3e8]"}`} />
@@ -220,6 +220,20 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
                     />
                     <p className="text-xs text-gray-500">Maximum number of files a customer can upload.</p>
+                </div>
+
+                {/* Min File Size */}
+                <div className="flex flex-col gap-1">
+                    <label className="text-sm font-medium text-gray-700">Min File Size (MB)</label>
+                    <input
+                        type="number"
+                        min={0}
+                        max={50}
+                        value={formData.minFileSize}
+                        onChange={(e) => setFormData({ ...formData, minFileSize: parseInt(e.target.value) || 0 })}
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                    />
+                    <p className="text-xs text-gray-500">Minimum file size a customer can upload.</p>
                 </div>
 
                 {/* Max File Size */}
