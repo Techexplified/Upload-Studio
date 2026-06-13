@@ -16,7 +16,7 @@ const TRANSLATIONS = { en: enTranslations, es: esTranslations, fr: frTranslation
 export const loader = async ({ request, params }) => {
   const { session } = await authenticate.admin(request);
   const shop = session.shop;
-  await requireOnboarded(shop);
+  await requireOnboarded(request, shop);
 
   const url = new URL(request.url);
   const startDate = url.searchParams.get("start");

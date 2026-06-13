@@ -29,7 +29,7 @@ const TRANSLATIONS = { en: enTranslations, es: esTranslations, fr: frTranslation
 export const loader = async ({ request }) => {
   const { session, admin } = await authenticate.admin(request);
   const shop = session.shop;
-  await requireOnboarded(shop);
+  await requireOnboarded(request, shop);
 
   const url = new URL(request.url);
   const dateRange = parseInt(url.searchParams.get("dateRange") || "30");

@@ -26,7 +26,10 @@ export const loader = async ({ request }) => {
   const shop = session.shop;
 
   const settings = await db.merchantSettings.findUnique({ where: { shop } });
-  if (settings?.isOnboarded) return redirect("/app/dashboard");
+  if (settings?.isOnboarded) {
+    const url = new URL(request.url);
+    return redirect(`/app/dashboard?${url.searchParams.toString()}`);
+  }
   let activeTheme = null;
   try {
     const res = await admin.graphql(`
@@ -62,7 +65,8 @@ export const action = async ({ request }) => {
       update: { isOnboarded: true },
       create: { shop, isOnboarded: true },
     });
-    return redirect("/app/dashboard");
+    const url = new URL(request.url);
+    return redirect(`/app/dashboard?${url.searchParams.toString()}`);
   }
 
   const email = formData.get("email");
