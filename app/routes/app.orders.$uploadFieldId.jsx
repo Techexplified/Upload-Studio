@@ -36,7 +36,7 @@ export const loader = async ({ request, params }) => {
     db.merchantSettings.findUnique({ where: { shop } }),
   ]);
 
-  return { uploadField, orders, installDate: merchantSettings?.createdAt, start: start.toISOString(), end: end.toISOString(), language: merchantSettings?.language || "en" };
+  return { uploadField, orders, installDate: merchantSettings?.createdAt, start: start.toISOString().split("T")[0], end: end.toISOString().split("T")[0], language: merchantSettings?.language || "en" };
 };
 
 export const action = async ({ request, params }) => {
@@ -228,11 +228,8 @@ export default function OrdersPage() {
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [startDate, setStartDate] = useState(new Date(initStart));
-  const [endDate, setEndDate] = useState(() => {
-    const d = new Date(initEnd);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  });
+  const [startDate, setStartDate] = useState(() => new Date(initStart + "T00:00:00"));
+  const [endDate, setEndDate] = useState(() => new Date(initEnd + "T23:59:59"));
 
   const handleDateChange = (s, e) => {
     const endOfDay = new Date(e);
