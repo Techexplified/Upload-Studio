@@ -2,8 +2,11 @@
   const { shop, productId, appUrl, buttonColor, buttonTextColor } = window.__uploadStudio || {};
   if (!shop || !productId || !appUrl) return;
 
-  const base = appUrl.replace(/\/$/, "");
-  const res = await fetch(`${base}/api/upload-fields?shop=${shop}&productId=${productId}`);
+  const targetUrl = new URL('/api/upload-fields', appUrl);
+  targetUrl.searchParams.append('shop', shop);
+  targetUrl.searchParams.append('productId', productId);
+  console.log("fetch URL:", targetUrl.href);
+  const res = await fetch(targetUrl.href);
   const data = await res.json();
 
   if (!data.found) return;
@@ -29,11 +32,11 @@
   if (!addToCartBtn) return;
 
 
- function toggleBuyNowVisibility() {
-  document.querySelectorAll('.shopify-payment-button').forEach(el => {
-    el.style.display = uploadedFiles.length > 0 ? 'none' : '';
-  });
-}
+  function toggleBuyNowVisibility() {
+    document.querySelectorAll('.shopify-payment-button').forEach(el => {
+      el.style.display = uploadedFiles.length > 0 ? 'none' : '';
+    });
+  }
 
   // Create widget container
   const widget = document.createElement("div");
@@ -443,7 +446,8 @@
       reader.onload = async () => {
         const base64 = reader.result;
         // ⬇️ SWAP THIS BLOCK for AWS/NeoDB/Cloudinary etc.
-        const res = await fetch(`${base}/api/pending-upload`, {
+        const uploadUrl = new URL('/api/pending-upload', appUrl);
+        const res = await fetch(uploadUrl.href, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type, uploadFieldId: config.id })
