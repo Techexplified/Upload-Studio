@@ -347,7 +347,7 @@ export default function OrdersPage() {
                 const initial = order.customerName?.charAt(0)?.toUpperCase() || "?";
                 const avatarColor = getAvatarColor(order.customerName);
                 return (
-                  <div key={order.id} className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px] px-5 py-3.5 items-center border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                  <div key={order.id} className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px_60px] px-5 py-3.5 items-center border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     <span className="text-sm text-gray-500">#{sno}</span>
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-full ${avatarColor} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}>
