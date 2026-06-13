@@ -17,6 +17,7 @@ export default function App() {
       <s-app-nav>
        {/*<s-link href="/app">Onboarding</s-link>*/}
         <s-link href="/app/dashboard" match="/app">Dashboard</s-link>
+         <s-link href="/app/dashboard" match="/app/orders">Orders</s-link>
       </s-app-nav>
       <Outlet />
     </AppProvider>
