@@ -59,6 +59,12 @@ export const action = async ({ request, params }) => {
     await processShopifyOrders(admin, shop);
     return { success: true };
   }
+
+  if (intent === "delete_order") {
+    const id = formData.get("id");
+    await db.order.delete({ where: { id } });
+    return { success: true };
+  }
 };
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -67,6 +73,7 @@ const DownloadIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none
 const ChevronLeft = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" /></svg>;
 const ChevronRight = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M9 18l6-6-6-6" /></svg>;
 const EyeIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></svg>;
+const TrashIcon = () => <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" /></svg>;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getAvatarColor(name) {
@@ -107,13 +114,15 @@ function CalendarPicker({ start, end, installDate, onChange }) {
   const [open, setOpen] = useState(false);
 
   const install = new Date(installDate);
+  install.setHours(0, 0, 0, 0);
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstDay = new Date(viewYear, viewMonth, 1).getDay();
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   const isDisabled = (day) => {
-    const d = new Date(viewYear, viewMonth, day);
-    return d < install || d > today;
+    const d = new Date(viewYear, viewMonth, day); // already midnight
+    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    return d < install || d > todayMidnight;
   };
 
   const handleDayClick = (day) => {
@@ -192,7 +201,8 @@ export default function OrdersPage() {
   const { uploadField, orders, installDate, start: initStart, end: initEnd, language } = useLoaderData();
   const navigate = useNavigate();
   const statusFetcher = useFetcher();
-const syncFetcher = useFetcher();
+  const syncFetcher = useFetcher();
+  const deleteFetcher = useFetcher();
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -317,7 +327,7 @@ const syncFetcher = useFetcher();
             </div>
 
             {/* Column Headers */}
-            <div className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px] px-5 py-2 text-s text-gray-700 font-medium border-b border-gray-100">
+            <div className="grid grid-cols-[60px_1fr_120px_70px_70px_80px_70px_60px] px-5 py-2 text-s text-gray-700 font-medium border-b border-gray-100">
               <span>ID</span>
               <span>Customer</span>
               <span className="text-center">Upload Type</span>
@@ -325,6 +335,7 @@ const syncFetcher = useFetcher();
               <span>Amount</span>
               <span className="text-center">Download</span>
               <span className="text-center">Status</span>
+              <span className="text-center">Delete</span>
             </div>
 
             {/* Rows */}
@@ -362,6 +373,20 @@ const syncFetcher = useFetcher();
                         onChange={() => handleStatusToggle(order)}
                         className="w-4 h-4 accent-[#008060] cursor-pointer"
                       />
+                    </div>
+                    <div className="flex justify-center items-center">
+                          <button
+                          onClick={() => {
+                            if(!confirm("Delete this order?")) return;
+                            const fd = new FormData();
+                            fd.append("intent", "delete_order");
+                            fd.append("id", order.id);
+                            deleteFetcher.submit(fd, {method: "post"})
+                          }}
+                          className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                          >
+                            <TrashIcon />  
+                          </button>
                     </div>
                   </div>
                 );
