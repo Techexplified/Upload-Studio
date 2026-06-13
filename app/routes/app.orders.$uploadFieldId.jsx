@@ -173,7 +173,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
               const isStart = start && d.toDateString() === start.toDateString();
               const isEnd = end && d.toDateString() === end.toDateString();
               const inRange = start && end && d >= start && d <= end;
-              `${selecting && new Date(viewYear, viewMonth, day).toDateString() === selecting.toDateString() ? "bg-[#008060] text-white" : ""}`;
+              const isSelecting = selecting && new Date(viewYear, viewMonth, day).toDateString() === selecting.toDateString();
               const disabled = isDisabled(day);
               return (
                 <button key={day} onClick={() => handleDayClick(day)} disabled={disabled}
@@ -181,16 +181,29 @@ function CalendarPicker({ start, end, installDate, onChange }) {
                     ${disabled ? "text-gray-400 cursor-not-allowed" : "hover:bg-gray-100 cursor-pointer"}
                     ${isStart || isEnd ? "bg-[#008060] text-white hover:bg-[#006e52]" : ""}
                     ${inRange && !isStart && !isEnd ? "bg-[#e6f2f0] text-[#008060]" : ""}
+                    ${isSelecting ? "bg-[#008060] text-white" : ""}
                   `}
                 >
                   {day}
                 </button>
+
               );
             })}
           </div>
+          {selecting && <p className="text-xs text-gray-400 text-center mt-2">Now select an end date</p>}
+          <button
+            onClick={() => {
+              const s = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+              const e = new Date();
+              onChange(s, e);
+              setOpen(false);
+            }}
+            className="w-full mt-2 text-xs text-[#008060] hover:underline"
+          >
+            Reset to this month
+          </button>
         </div>
       )}
-      {selecting && <p className="text-xs text-gray-400 text-center mt-2">Now select an end date</p>}
     </div>
   );
 }
@@ -200,6 +213,7 @@ const PAGE_SIZE = 5;
 
 export default function OrdersPage() {
   const { uploadField, orders, installDate, start: initStart, end: initEnd, language } = useLoaderData();
+  console.log("initEnd:", initEnd);
   const navigate = useNavigate();
   const statusFetcher = useFetcher();
   const syncFetcher = useFetcher();
