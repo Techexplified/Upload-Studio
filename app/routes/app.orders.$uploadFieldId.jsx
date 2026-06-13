@@ -229,17 +229,18 @@ export default function OrdersPage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [startDate, setStartDate] = useState(new Date(initStart));
-  const [endDate, setEndDate] = useState(new Date(initEnd));
+  const [endDate, setEndDate] = useState(() => {
+    const d = new Date(initEnd);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  });
 
   const handleDateChange = (s, e) => {
+    const endOfDay = new Date(e);
+    endOfDay.setHours(23, 59, 59, 999);
     setStartDate(s);
-    setEndDate(e);
+    setEndDate(endOfDay);
     setPage(1);
-    const url = new URL(window.location.href);
-    url.searchParams.set("start", s.toISOString());
-    url.searchParams.set("end", e.toISOString());
-    window.history.replaceState({}, "", url);
-    navigate(`/app/orders/${uploadField.id}?start=${s.toISOString()}&end=${e.toISOString()}`, { replace: true });
+    navigate(`/app/orders/${uploadField.id}?start=${s.toISOString()}&end=${endOfDay.toISOString()}`, { replace: true });
   };
 
   const filtered = orders.filter(o =>
