@@ -1,8 +1,8 @@
 import { authenticate } from "../shopify.server";
 import { requireOnboarded } from "../utils/auth.server";
 import db from "../db.server";
-import { useLoaderData, useNavigate, useFetcher } from "react-router";
-import { useState } from "react";
+import { useLoaderData, useNavigate, useFetcher, useRevalidator } from "react-router";
+import { useState, useEffect } from "react";
 import { AppProvider } from "@shopify/polaris";
 import enTranslations from "@shopify/polaris/locales/en.json";
 import esTranslations from "@shopify/polaris/locales/es.json";
@@ -130,7 +130,6 @@ function CalendarPicker({ start, end, installDate, onChange }) {
     const clicked = new Date(viewYear, viewMonth, day);
     if (!selecting) {
       setSelecting(clicked);
-      onChange(clicked, clicked);
     } else {
       const s = selecting < clicked ? selecting : clicked;
       const e = selecting < clicked ? clicked : selecting;
@@ -174,6 +173,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
               const isStart = start && d.toDateString() === start.toDateString();
               const isEnd = end && d.toDateString() === end.toDateString();
               const inRange = start && end && d >= start && d <= end;
+              `${selecting && new Date(viewYear, viewMonth, day).toDateString() === selecting.toDateString() ? "bg-[#008060] text-white" : ""}`;
               const disabled = isDisabled(day);
               return (
                 <button key={day} onClick={() => handleDayClick(day)} disabled={disabled}
@@ -190,6 +190,7 @@ function CalendarPicker({ start, end, installDate, onChange }) {
           </div>
         </div>
       )}
+      {selecting && <p className="text-xs text-gray-400 text-center mt-2">Now select an end date</p>}
     </div>
   );
 }
@@ -203,6 +204,13 @@ export default function OrdersPage() {
   const statusFetcher = useFetcher();
   const syncFetcher = useFetcher();
   const deleteFetcher = useFetcher();
+
+  //polls every 5 sec avoiding full page refresh
+  const revalidator = useRevalidator();
+  useEffect(() => {
+    const interval = setInterval(() => revalidator.revalidate(), 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -375,18 +383,18 @@ export default function OrdersPage() {
                       />
                     </div>
                     <div className="flex justify-center items-center">
-                          <button
-                          onClick={() => {
-                            if(!confirm("Delete this order?")) return;
-                            const fd = new FormData();
-                            fd.append("intent", "delete_order");
-                            fd.append("id", order.id);
-                            deleteFetcher.submit(fd, {method: "post"})
-                          }}
-                          className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
-                          >
-                            <TrashIcon />  
-                          </button>
+                      <button
+                        onClick={() => {
+                          if (!confirm("Delete this order?")) return;
+                          const fd = new FormData();
+                          fd.append("intent", "delete_order");
+                          fd.append("id", order.id);
+                          deleteFetcher.submit(fd, { method: "post" })
+                        }}
+                        className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                      >
+                        <TrashIcon />
+                      </button>
                     </div>
                   </div>
                 );
