@@ -250,7 +250,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         type="number"
                         min={0}
                         max={500}
-                        value={formData.minFileSize || ""}
+                        value={formData.minFileSize ?? ""}
                         onChange={(e) => {
                             const val = e.target.value;
                             if (val === "") { setFormData({ ...formData, minFileSize: 0 }); setSizeError(""); return; }
@@ -273,7 +273,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         type="number"
                         min={1}
                         max={500}
-                        value={formData.maxFileSize || ""}
+                        value={formData.maxFileSize ?? ""}
                         onChange={(e) => {
                             const val = e.target.value;
                             if (val === "") { setFormData({ ...formData, maxFileSize: 5 }); setSizeError(""); return; }
