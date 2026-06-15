@@ -3,7 +3,7 @@
 
 # The version of APIs your extension will receive. Learn more:
 # https://shopify.dev/docs/api/usage/versioning
-api_version = "2026-04"
+api_version = "2025-07"
 
 [[extensions]]
 name = "us-checkout-extension"
@@ -16,7 +16,7 @@ uid = "0af3c95c-15a8-c979-d851-7c132049505894981587"
 # https://shopify.dev/docs/api/checkout-ui-extensions/latest/extension-targets-overview
 
 [[extensions.targeting]]
-module = "./src/Checkout.jsx"
+module = "./src/Checkout.tsx"
 target = "purchase.checkout.block.render"
 
 [extensions.capabilities]
