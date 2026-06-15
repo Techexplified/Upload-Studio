@@ -253,10 +253,10 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         value={formData.minFileSize ?? ""}
                         onChange={(e) => {
                             const val = e.target.value;
-                            if (val === "") { setFormData({ ...formData, minFileSize: 0 }); setSizeError(""); return; }
                             const num = parseInt(val);
+                            if (val === "") { setFormData({ ...formData, minFileSize: null }); setSizeError(""); return; }
                             if (num > 500) { setSizeError("Min file size cannot exceed 500MB."); return; }
-                            if (num >= formData.maxFileSize) { setSizeError("Min file size must be less than max file size."); return; }
+                            if (formData.maxFileSize && num >= formData.maxFileSize) { setSizeError("Min file size must be less than max file size."); return; }
                             setSizeError("");
                             setFormData({ ...formData, minFileSize: num });
                         }}
@@ -276,10 +276,10 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         value={formData.maxFileSize ?? ""}
                         onChange={(e) => {
                             const val = e.target.value;
-                            if (val === "") { setFormData({ ...formData, maxFileSize: 5 }); setSizeError(""); return; }
                             const num = parseInt(val);
+                            if (val === "") { setFormData({ ...formData, maxFileSize: null }); setSizeError("Max file size is required."); return; }
                             if (num > 500) { setSizeError("Max file size cannot exceed 500MB."); return; }
-                            if (num <= formData.minFileSize) { setSizeError("Max file size must be greater than min file size."); return; }
+                            if (formData.minFileSize && num <= formData.minFileSize) { setSizeError("Max file size must be greater than min file size."); return; }
                             setSizeError("");
                             setFormData({ ...formData, maxFileSize: num });
                         }}
@@ -299,7 +299,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                     </button>
                     <button
                         onClick={handleFinish}
-                        disabled={!!sizeError}
+                        disabled={!!sizeError || !formData.maxFileSize}
                         className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
                     >
                         Finish Setup
