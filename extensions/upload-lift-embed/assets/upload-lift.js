@@ -103,7 +103,7 @@
         <div style="background: #e6f2f0; padding: 10px; border-radius: 10px; font-size: 20px;">${UploadIcon}</div>
         <div>
           <div style="font-weight: 700; font-size: 16px;">Upload Your Design</div>
-          <div style="font-size: 12px; color: #637381;">${config.fileTypes} — up to ${config.maxFileSize}MB</div>
+          <div style="font-size: 12px; color: #637381;">${config.fileTypes} — up to ${config.maxFileSize}MB — max ${config.maxNoOfFiles} file${config.maxNoOfFiles > 1 ? 's' : ''}</div>
         </div>
       </div>
 
