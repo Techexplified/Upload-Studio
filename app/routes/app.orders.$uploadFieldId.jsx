@@ -270,8 +270,8 @@ export default function OrdersPage() {
     const res = await fetch(`/api/order-files/${order.id}`);
     const { fileUrl, fileType } = await res.json();
 
-    const urls = order.fileUrl.split("|");
-    const types = order.fileType ? order.fileType.split("|") : [];
+    const urls = fileUrl.split("|");  
+    const types = fileType ? order.fileType.split("|") : [];
     urls.forEach((url, i) => {
       const trimmedUrl = url.trim();
       const dataUri = trimmedUrl.includes(",") ? trimmedUrl.split(",")[1] : trimmedUrl;
