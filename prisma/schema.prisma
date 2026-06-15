@@ -104,5 +104,6 @@ model PendingUpload {
   uploadFieldId String?
   fileUrl   String   // base64
   fileType  String?
+  fileName  String?
   createdAt DateTime @default(now())
 }

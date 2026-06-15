@@ -300,7 +300,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                     <button
                         onClick={handleFinish}
                         disabled={!!sizeError || !formData.maxFileSize}
-                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
+                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Finish Setup
                     </button>
