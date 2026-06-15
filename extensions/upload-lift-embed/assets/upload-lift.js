@@ -450,7 +450,7 @@
         const res = await fetch(uploadUrl.href, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type, uploadFieldId: config.id })
+          body: new URLSearchParams({ shop, productId, fileUrl: base64, fileType: file.type, uploadFieldId: config.id, fileName: file.name })
         });
         const data = await res.json();
         resolve(data.id);
