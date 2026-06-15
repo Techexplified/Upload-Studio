@@ -188,6 +188,8 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
 
 function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handleFinish }) {
 
+    const [sizeError, setSizeError] = useState("");
+
     return (
         <div>
             {/* Header */}
@@ -247,11 +249,20 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                     <input
                         type="number"
                         min={0}
-                        max={50}
-                        value={formData.minFileSize}
-                        onChange={(e) => setFormData({ ...formData, minFileSize: parseInt(e.target.value) || 0 })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        max={500}
+                        value={formData.minFileSize || ""}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") { setFormData({ ...formData, minFileSize: 0 }); setSizeError(""); return; }
+                            const num = parseInt(val);
+                            if (num > 500) { setSizeError("Min file size cannot exceed 500MB."); return; }
+                            if (num >= formData.maxFileSize) { setSizeError("Min file size must be less than max file size."); return; }
+                            setSizeError("");
+                            setFormData({ ...formData, minFileSize: num });
+                        }}
+                        className={`border rounded-lg px-3 py-2 text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${sizeError.includes("Min") ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-[#008060]"}`}
                     />
+                    {sizeError.includes("Min") && <p className="text-xs text-red-500">{sizeError}</p>}
                     <p className="text-xs text-gray-500">Minimum file size a customer can upload.</p>
                 </div>
 
@@ -262,10 +273,19 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         type="number"
                         min={1}
                         max={500}
-                        value={formData.maxFileSize}
-                        onChange={(e) => setFormData({ ...formData, maxFileSize: parseInt(e.target.value) || 5 })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                        value={formData.maxFileSize || ""}
+                        onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") { setFormData({ ...formData, maxFileSize: 5 }); setSizeError(""); return; }
+                            const num = parseInt(val);
+                            if (num > 500) { setSizeError("Max file size cannot exceed 500MB."); return; }
+                            if (num <= formData.minFileSize) { setSizeError("Max file size must be greater than min file size."); return; }
+                            setSizeError("");
+                            setFormData({ ...formData, maxFileSize: num });
+                        }}
+                        className={`border rounded-lg px-3 py-2 text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${sizeError.includes("Max") ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-[#008060]"}`}
                     />
+                    {sizeError.includes("Max") && <p className="text-xs text-red-500">{sizeError}</p>}
                     <p className="text-xs text-gray-500">Maximum file size a customer can upload.</p>
                 </div>
 
@@ -279,6 +299,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                     </button>
                     <button
                         onClick={handleFinish}
+                        disabled={!!sizeError}
                         className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
                     >
                         Finish Setup
