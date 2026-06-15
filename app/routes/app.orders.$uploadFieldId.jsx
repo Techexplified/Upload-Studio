@@ -271,7 +271,7 @@ export default function OrdersPage() {
     const res = await fetch(`/api/order-files/${order.id}`);
     const { fileUrl, fileType } = await res.json();
 
-    const urls = fileUrl.split("|");  
+    const urls = fileUrl.split("|");
     const types = fileType ? order.fileType.split("|") : [];
     urls.forEach((url, i) => {
       const trimmedUrl = url.trim();
@@ -396,7 +396,9 @@ export default function OrdersPage() {
                     <div className="flex justify-center">
                       <FileTypeBadge fileType={order.fileType} />
                     </div>
-                    <span className="text-sm text-gray-600">#{order.shopifyOrderId}</span>
+                    <span className="text-sm text-gray-600 cursor-default" title={`#${order.shopifyOrderId}`}>
+                      #{order.shopifyOrderId.slice(0, 5)}...
+                    </span>
                     <span className="text-sm text-gray-600">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                     <span className="text-sm text-gray-600">₹{order.amount?.toFixed(2) || "—"}</span>
                     <div className="flex items-center justify-center gap-2">
