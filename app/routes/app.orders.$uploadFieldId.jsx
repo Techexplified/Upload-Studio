@@ -32,6 +32,15 @@ export const loader = async ({ request, params }) => {
     db.order.findMany({
       where: { shop, uploadFieldId: params.uploadFieldId, createdAt: { gte: start, lte: end } },
       orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        customerName: true,
+        customerEmail: true,
+        fileType: true,
+        amount: true,
+        status: true,
+        createdAt: true,
+      },
     }),
     db.merchantSettings.findUnique({ where: { shop } }),
   ]);
@@ -256,7 +265,11 @@ export default function OrdersPage() {
     statusFetcher.submit(fd, { method: "post" });
   };
 
-  const handleDownloadFiles = (order) => {
+  const handleDownloadFiles = async (order) => {
+
+    const res = await fetch(`/api/order-files/${order.id}`);
+    const { fileUrl, fileType } = await res.json();
+
     const urls = order.fileUrl.split("|");
     const types = order.fileType ? order.fileType.split("|") : [];
     urls.forEach((url, i) => {
