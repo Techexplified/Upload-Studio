@@ -35,6 +35,8 @@ function CustomStepper({ currentStep }) {
 //------------- Step 1--------------
 function Step1Location({ currentStep, formData, setFormData, onNext, onClose, products, uploadFields, editingField }) {
 
+    const [nameError, setNameError] = useState("");
+
     // filters products if they are linked to another uploadfield.
     const usedProducts = uploadFields
         .filter(f => f.id !== editingField?.id) // exclude current field
@@ -87,9 +89,16 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
                         type="text"
                         placeholder="e.g. Product Custom Upload Form"
                         value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                        onChange={(e) => {
+                            setFormData({ ...formData, name: e.target.value });
+                            setNameError("");
+                        }}
+                        onBlur={() => {
+                            if (!formData.name.trim()) setNameError("Form name is required.");
+                        }}
+                        className={`border rounded-lg px-3 py-2 text-sm outline-none ${nameError ? "border-red-400 focus:border-red-400" : "border-gray-200 focus:border-[#008060]"}`}
                     />
+                    {nameError && <p className="text-xs text-red-500">{nameError}</p>}
                     <p className="text-xs text-gray-500">This name will be displayed on the dashboard to identify the upload form.</p>
                 </div>
 
@@ -156,8 +165,18 @@ function Step1Location({ currentStep, formData, setFormData, onNext, onClose, pr
                         Cancel
                     </button>
                     <button
-                        onClick={onNext}
-                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52]"
+                        onClick={() => {
+                            const duplicate = uploadFields
+                                .filter(f => f.id !== editingField?.id)
+                                .some(f => f.name.trim().toLowerCase() === formData.name.trim().toLowerCase());
+                            if (duplicate) {
+                                setNameError("An upload field with this name already exists.");
+                                return;
+                            }
+                            onNext();
+                        }}
+                        disabled={!formData.name.trim()}
+                        className="text-sm bg-[#008060] text-white rounded-lg px-4 py-2 font-medium hover:bg-[#006e52] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         Next Step →
                     </button>
@@ -231,7 +250,7 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                         max={50}
                         value={formData.minFileSize}
                         onChange={(e) => setFormData({ ...formData, minFileSize: parseInt(e.target.value) || 0 })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     <p className="text-xs text-gray-500">Minimum file size a customer can upload.</p>
                 </div>
@@ -242,10 +261,10 @@ function Step2Themes({ currentStep, formData, setFormData, onNext, onPrev, handl
                     <input
                         type="number"
                         min={1}
-                        max={50}
+                        max={500}
                         value={formData.maxFileSize}
                         onChange={(e) => setFormData({ ...formData, maxFileSize: parseInt(e.target.value) || 5 })}
-                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060]"
+                        className="border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#008060] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     <p className="text-xs text-gray-500">Maximum file size a customer can upload.</p>
                 </div>
