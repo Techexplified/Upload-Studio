@@ -102,12 +102,14 @@ function Step1Theme({ activeTheme, shop, onNext }) {
 
   // POLL every 5 seconds
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shop = params.get("shop");
+    const host = params.get("host");
 
-    //check immediatly on load
-    fetcher.load("/app/check-embed");
+    fetcher.load(`/app/check-embed?shop=${shop}&host=${host}`);
 
     const interval = setInterval(() => {
-      fetcher.load("/app/check-embed");
+      fetcher.load(`/app/check-embed?shop=${shop}&host=${host}`);
     }, 5000);
 
     return () => clearInterval(interval);
