@@ -54,7 +54,7 @@ export const loader = async ({ request }) => {
   console.log("blocks:", JSON.stringify(blocks));
 
     const isEmbedded = Object.values(blocks).some(
-      (block) => block?.type?.includes("upload-studio") && block?.disabled !== true
+      (block) => block?.type?.includes("uploadkit") && block?.disabled !== true
     );
 
     return { isEmbedded };
