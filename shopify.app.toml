@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "5e5f9d540ce987c51a52f15399ef7618"
-name = "Upload Studio"
+client_id = "514cec16a801ccab6935b02e32a91d27"
+name = "UploadKit"
 application_url = "https://upload-studio-two.vercel.app"
 embedded = true
 
@@ -9,29 +9,38 @@ embedded = true
 automatically_update_urls_on_dev = true
 
 [webhooks]
-api_version = "2026-04"
+api_version = "2026-07"
 
-[[webhooks.subscriptions]]
-uri = "/webhooks/app/scopes_update"
-topics = [ "app/scopes_update" ]
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
 
-[[webhooks.subscriptions]]
-uri = "/webhooks/app/uninstalled"
-topics = [ "app/uninstalled" ]
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
 
-[[webhooks.subscriptions]]
-uri = "/webhooks/orders/create"
-topics = [ "orders/create" ]
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/orders/create"
+  topics = [ "orders/create" ]
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://upload-studio-two.vercel.app/webhooks"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products,write_metaobjects,write_metaobject_definitions,read_themes,write_themes,read_orders"
+scopes = "read_orders,read_themes,write_metaobject_definitions,write_metaobjects,write_products,write_themes"
 
 [auth]
 redirect_urls = [
   "https://upload-studio-two.vercel.app/auth/callback",
   "https://upload-studio-two.vercel.app/auth/shopify/callback"
 ]
+
+[app_proxy]
+url = "https://upload-studio-two.vercel.app/api/proxy"
+subpath = "upload-studio"
+prefix = "apps"
 
 [product.metafields.app.demo_info]
 type = "single_line_text_field"
@@ -56,8 +65,3 @@ required = true
 [metaobjects.app.example.fields.description]
 name = "Description"
 type = "multi_line_text_field"
-
-[app_proxy]
-url = "https://upload-studio-two.vercel.app/api/proxy"
-subpath = "upload-studio"
-prefix = "apps"
