@@ -499,6 +499,25 @@
           config = { ...config, body };
         }
         args = [resource, config];
+
+        const response = await originalFetch.apply(this, args);
+
+        if (response.ok) {
+          const cartData = await response.clone().json();
+          const lineItem = cartData?.items?.[0];
+          if (lineItem) {
+            await originalFetch('/cart/change.js', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                id: lineItem.key,
+                properties: { _upload_id: uploadIds }
+              })
+            });
+          }
+        }
+
+        return response;
       }
     }
     return originalFetch.apply(this, args);
