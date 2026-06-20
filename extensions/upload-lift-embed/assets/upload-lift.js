@@ -479,50 +479,6 @@
     addToCartBtn.style.opacity = "0.4";
   }
 
-  // Intercept fetch-based Add to Cart (cart page themes)
-  const originalFetch = window.fetch;
-  window.fetch = async function (...args) {
-    let [resource, config] = args;
-    const url = typeof resource === 'string' ? resource : resource?.url;
-    if (url && url.includes('/cart/add')) {
-      const uploadIds = window.__uploadStudio?.currentUploadId;
-      if (uploadIds) {
-        let body = config?.body;
-        if (typeof body === 'string') {
-          body += `&properties[_upload_id]=${encodeURIComponent(uploadIds)}`;
-          config = { ...config, body };
-        } else if (body instanceof URLSearchParams) {
-          body.append('properties[_upload_id]', uploadIds);
-          config = { ...config, body };
-        } else if (body instanceof FormData) {
-          body.append('properties[_upload_id]', uploadIds);
-          config = { ...config, body };
-        }
-        args = [resource, config];
-
-        const response = await originalFetch.apply(this, args);
-
-        if (response.ok) {
-          const cartData = await response.clone().json();
-          const lineItem = cartData?.items?.[0];
-          if (lineItem) {
-            await originalFetch('/cart/change.js', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                id: lineItem.key,
-                properties: { _upload_id: uploadIds }
-              })
-            });
-          }
-        }
-
-        return response;
-      }
-    }
-    return originalFetch.apply(this, args);
-  };
-
   // Intercept form submit-based Add to Cart (cart drawer themes)
   document.addEventListener('submit', function (event) {
     const form = event.target;
