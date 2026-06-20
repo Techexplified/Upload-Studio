@@ -479,6 +479,32 @@
     addToCartBtn.style.opacity = "0.4";
   }
 
+  // Intercept fetch-based Add to Cart (cart page themes)
+  const originalFetch = window.fetch;
+  window.fetch = async function (...args) {
+    let [resource, config] = args;
+    const url = typeof resource === 'string' ? resource : resource?.url;
+    if (url && url.includes('/cart/add')) {
+      const uploadIds = window.__uploadStudio?.currentUploadId;
+      if (uploadIds) {
+        let body = config?.body;
+        if (typeof body === 'string') {
+          body += `&properties[_upload_id]=${encodeURIComponent(uploadIds)}`;
+          config = { ...config, body };
+        } else if (body instanceof URLSearchParams) {
+          body.append('properties[_upload_id]', uploadIds);
+          config = { ...config, body };
+        } else if (body instanceof FormData) {
+          body.append('properties[_upload_id]', uploadIds);
+          config = { ...config, body };
+        }
+        args = [resource, config];
+      }
+    }
+    return originalFetch.apply(this, args);
+  };
+
+  // Intercept form submit-based Add to Cart (cart drawer themes)
   document.addEventListener('submit', function (event) {
     const form = event.target;
     if (form.action && form.action.includes('/cart/add')) {
@@ -487,7 +513,7 @@
         const input = document.createElement('input');
         input.type = 'hidden';
         input.name = 'properties[_upload_id]';
-        input.value = uploadIds; // comma-separated for multiple files
+        input.value = uploadIds;
         form.appendChild(input);
       }
     }
