@@ -400,7 +400,7 @@ export default function OrdersPage() {
                       #{order.shopifyOrderId.slice(0, 5)}...
                     </span>
                     <span className="text-sm text-gray-600">{new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
-                    <span className="text-sm text-gray-600">₹{order.amount?.toFixed(2) || "—"}</span>
+                    <span className="text-sm text-gray-600">${order.amount?.toFixed(2) || "—"}</span>
                     <div className="flex items-center justify-center gap-2">
                       <button onClick={() => handleDownloadFiles(order)} className="text-gray-400 hover:text-[#008060] transition-colors cursor-pointer">
                         <DownloadIcon />
